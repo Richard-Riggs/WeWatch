@@ -1,2 +1,3 @@
 #!/usr/bin/env ruby
+system("docker compose up --detach --wait db", exception: true)
 exec "./bin/rails", "server", *ARGV
