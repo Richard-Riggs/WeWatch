@@ -9,6 +9,8 @@
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 ARG RUBY_VERSION=4.0.9
+# Make sure NODE_VERSION matches the Node version in mise.toml
+ARG NODE_VERSION=26.13.0
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
@@ -26,6 +28,17 @@ ENV RAILS_ENV="production" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
+
+# Throw-away stage to build the React frontend, so Node stays out of the final image
+FROM docker.io/library/node:$NODE_VERSION-slim AS frontend
+WORKDIR /frontend
+
+# Install packages first so this layer is cached until dependencies change
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
@@ -51,8 +64,10 @@ COPY . .
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
-
-
+# Serve the built frontend from public/. index.html moves out of public/ so it skips the
+# long-lived cache headers there; SpaController serves it instead.
+COPY --from=frontend /frontend/dist/ ./public/
+RUN mkdir -p app/views/spa && mv public/index.html app/views/spa/index.html
 
 # Final stage for app image
 FROM base

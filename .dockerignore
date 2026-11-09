@@ -46,3 +46,7 @@
 
 # Ignore private planning notes.
 /notes/
+
+# Ignore local frontend installs and builds; the frontend stage builds its own.
+/frontend/node_modules/
+/frontend/dist/

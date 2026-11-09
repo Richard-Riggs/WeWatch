@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   namespace :api do
     get "status", to: "status#show"
   end
-  # Defines the root path route ("/")
-  # root "posts#index"
+
+  root "spa#show"
+  get "*path", to: "spa#show", format: false, constraints: ->(req) { !req.path.start_with?("/api", "/cable", "/rails") }
 end
