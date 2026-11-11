@@ -7,10 +7,10 @@ image: we_watch
 # Deploy to these servers.
 servers:
   web:
-    - 192.168.0.1
+    - 3.130.182.231
   # job:
   #   hosts:
-  #     - 192.168.0.1
+  #     - 3.130.182.231
   #   cmd: bin/jobs
 
 # Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
@@ -19,27 +19,24 @@ servers:
 # Using an SSL proxy like this requires turning on config.assume_ssl and config.force_ssl in production.rb!
 #
 # Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
-#
-# proxy:
-#   ssl: true
-#   host: app.example.com
+proxy:
+  ssl: true
+  host: wewatch.richardriggs.com
 
 # Where you keep your container images.
 registry:
-  # Alternatives: hub.docker.com / registry.digitalocean.com / ghcr.io / ...
-  server: localhost:5555
+  server: 309490998288.dkr.ecr.us-east-2.amazonaws.com
 
-  # Needed for authenticated registries.
-  # username: your-user
-
-  # Always use an access token rather than real password when possible.
-  # password:
-  #   - KAMAL_REGISTRY_PASSWORD
+  # ECR always uses AWS as the username; the password is a 12-hour token from .kamal/secrets.
+  username: AWS
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
   secret:
     - RAILS_MASTER_KEY
+    - WE_WATCH_DATABASE_PASSWORD
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
@@ -53,7 +50,7 @@ env:
 
     # Match this to any external database server to configure Active Record correctly
     # Use we_watch-db for a db accessory server on same machine via local kamal docker network.
-    # DB_HOST: 192.168.0.2
+    DB_HOST: we_watch-db
 
     # Log everything from Rails
     # RAILS_LOG_LEVEL: debug
@@ -66,7 +63,7 @@ aliases:
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
 
-# Use a persistent storage volume for sqlite database files and local Active Storage files.
+# Use a persistent storage volume for local Active Storage files.
 # Recommended to change this to a mounted volume path that is backed up off server.
 volumes:
   - "we_watch_storage:/rails/storage"
@@ -74,11 +71,9 @@ volumes:
 
 # Configure the image builder.
 builder:
-  arch: amd64
+  # Graviton (t4g) is ARM, same as Apple silicon, so images build natively without emulation.
+  arch: arm64
 
-  # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
-  # remote: ssh://docker@docker-builder-server
-  #
   # # Pass arguments and secrets to the Docker build process
   # args:
   #   RUBY_VERSION: ruby-4.0.9
@@ -86,30 +81,24 @@ builder:
   #   - GITHUB_TOKEN
   #   - RAILS_MASTER_KEY
 
-# Use a different ssh user than root
-# ssh:
-#   user: app
+# Ubuntu AMIs block root login, so connect as ubuntu (added to the docker group on first boot).
+ssh:
+  user: ubuntu
 
 # Use accessory services (secrets come from .kamal/secrets).
-# accessories:
-#   db:
-#     image: mysql:8.0
-#     host: 192.168.0.2
-#     # Change to 3306 to expose port to the world instead of just local network.
-#     port: "127.0.0.1:3306:3306"
-#     env:
-#       clear:
-#         MYSQL_ROOT_HOST: '%'
-#       secret:
-#         - MYSQL_ROOT_PASSWORD
-#     files:
-#       - config/mysql/production.cnf:/etc/mysql/my.cnf
-#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
-#     directories:
-#       - data:/var/lib/mysql
-#   redis:
-#     image: valkey/valkey:8
-#     host: 192.168.0.2
-#     port: 6379
-#     directories:
-#       - data:/data
+accessories:
+  db:
+    image: postgres:18
+    host: 3.130.182.231
+    # Bound to localhost only. Docker-published ports bypass the host firewall, so never expose 5432 publicly.
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: we_watch
+        POSTGRES_DB: we_watch_production
+      secret:
+        # Same secret the app uses, under the name the postgres image expects.
+        - POSTGRES_PASSWORD:WE_WATCH_DATABASE_PASSWORD
+    directories:
+      # Postgres 18 images keep data under /var/lib/postgresql (matches compose.yml).
+      - data:/var/lib/postgresql

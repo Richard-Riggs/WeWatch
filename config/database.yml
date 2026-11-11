@@ -92,6 +92,7 @@ production:
   primary: &primary_production
     <<: *default
     database: we_watch_production
+    host: <%= ENV["DB_HOST"] %>
     username: we_watch
     password: <%= ENV["WE_WATCH_DATABASE_PASSWORD"] %>
   cache:
