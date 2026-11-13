@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import tailwindcss from "@tailwindcss/vite";
-import path from 'path';
+import tailwindcss from '@tailwindcss/vite'
+import path from 'path'
 
 const railsUrl = 'http://localhost:3000'
 
@@ -17,7 +17,7 @@ export default defineConfig({
   // See https://ui.shadcn.com/docs/installation/vite#update-viteconfigts
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "./src"),
+      '@': path.resolve(import.meta.dirname, './src'),
     },
   },
 })
