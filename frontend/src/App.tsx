@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import './App.css'
+import { Button } from '@/components/ui/button'
 
 type Status = {
   status: string
@@ -39,6 +39,8 @@ function App() {
           {new Date(status.time).toLocaleTimeString()}
         </p>
       )}
+
+      <Button>Hello World</Button>
     </section>
   )
 }
