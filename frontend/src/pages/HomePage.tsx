@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 
 type Status = {
   status: string
   time: string
 }
 
-function App() {
+function HomePage() {
   const [status, setStatus] = useState<Status | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -29,7 +38,7 @@ function App() {
   }, [])
 
   return (
-    <section id="center">
+    <section id="center" style={{ minHeight: '150dvh' }}>
       <h1>WeWatch</h1>
       {error && <p>API error: {error}</p>}
       {!error && !status && <p>Checking API…</p>}
@@ -40,9 +49,27 @@ function App() {
         </p>
       )}
 
-      <Button>Hello World</Button>
+      <Card>
+        <CardHeader>
+          <CardTitle>Login to your account</CardTitle>
+          <CardDescription>
+            Enter your email below to login to your account
+          </CardDescription>
+          <CardAction>
+            <Button variant="link">Sign Up</Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <Button>Hello World</Button>
+        </CardContent>
+        <CardFooter className="flex-col gap-2">
+          <Button className="w-full" variant="outline" size="lg">
+            Hello World
+          </Button>
+        </CardFooter>
+      </Card>
     </section>
   )
 }
 
-export default App
+export default HomePage

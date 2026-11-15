@@ -132,3 +132,25 @@
     @apply font-sans;
   }
 }
+
+/*
+  THEME VARIABLES
+  See https://tailwindcss.com/docs/theme#theme-variable-namespaces
+*/
+@theme {
+  --spacing-bottom-nav: 4rem;
+}
+
+/*
+  UTILITIES
+  See https://tailwindcss.com/docs/functions-and-directives#utility-directive
+*/
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility pb-clear-bottom-nav {
+  padding-bottom: calc(
+    var(--spacing-bottom-nav) + env(safe-area-inset-bottom, 0px) + --spacing(6)
+  );
+}

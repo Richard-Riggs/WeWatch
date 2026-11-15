@@ -9,6 +9,7 @@ const railsUrl = 'http://localhost:3000'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    host: true,
     proxy: {
       '/api': railsUrl,
       '/cable': { target: railsUrl, ws: true },
