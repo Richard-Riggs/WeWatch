@@ -1,4 +1,5 @@
 class SpaController < ApplicationController
+  allow_unauthenticated_access
   # The Dockerfile moves the built index.html here, out of public/ and its long-lived cache headers.
   INDEX_PATH = Rails.root.join("app/views/spa/index.html")
 

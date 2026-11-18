@@ -7,7 +7,14 @@ Rails.application.routes.draw do
 
   namespace :api do
     get "status", to: "status#show"
+    resource :session, only: %i[show create destroy]
+    resource :registration, only: :create
+    resources :passwords, param: :token, only: %i[create update]
   end
+
+  # SPA pages that the server links to (e.g. from emails). The catch-all below
+  # serves them anyway; naming them gives mailers a *_url helper.
+  get "password/reset/:token", to: "spa#show", as: :password_reset_page
 
   root "spa#show"
   get "*path", to: "spa#show", format: false, constraints: ->(req) { !req.path.start_with?("/api", "/cable", "/rails") }

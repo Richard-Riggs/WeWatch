@@ -35,8 +35,8 @@ Rails.application.configure do
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
-  # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  # Links in emails point at the Vite dev server, which serves the SPA in development.
+  config.action_mailer.default_url_options = { host: "localhost", port: 5173 }
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
