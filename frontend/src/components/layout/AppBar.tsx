@@ -13,10 +13,7 @@ export default function AppBar({ isAuthenticated }: AppBarProps) {
   return (
     <header className="sticky top-0 z-40 flex w-full justify-center border-b bg-background/80 backdrop-blur-md">
       <div className="flex h-14 w-full max-w-7xl items-center gap-4 px-4 md:h-16 md:px-6">
-        <Link
-          to="/"
-          className="mr-4 flex items-center gap-2 text-xl font-semibold"
-        >
+        <Link to="/" className="mr-4 flex items-center gap-2 text-xl font-semibold">
           <Clapperboard className="size-6" />
           WeWatch
         </Link>
@@ -29,10 +26,7 @@ export default function AppBar({ isAuthenticated }: AppBarProps) {
         </nav>
         <div className="ml-auto flex gap-2">
           {isAuthenticated ? (
-            <NavLink
-              to={accountNavItem.to}
-              className={cn(navLinkClasses, 'hidden md:inline-flex')}
-            >
+            <NavLink to={accountNavItem.to} className={cn(navLinkClasses, 'hidden md:inline-flex')}>
               {accountNavItem.label}
             </NavLink>
           ) : (
@@ -42,10 +36,7 @@ export default function AppBar({ isAuthenticated }: AppBarProps) {
               </Link>
               <Link
                 to="/signup"
-                className={cn(
-                  buttonVariants({ size: 'lg' }),
-                  'hidden md:inline-flex'
-                )}
+                className={cn(buttonVariants({ size: 'lg' }), 'hidden md:inline-flex')}
               >
                 Sign up
               </Link>

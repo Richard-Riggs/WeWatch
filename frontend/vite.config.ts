@@ -11,7 +11,7 @@ export default defineConfig({
   server: {
     host: true,
     proxy: {
-      '/api': railsUrl,
+      '/api': { target: railsUrl },
       '/cable': { target: railsUrl, ws: true },
     },
   },

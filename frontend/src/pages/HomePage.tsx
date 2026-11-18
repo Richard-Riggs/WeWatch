@@ -44,17 +44,14 @@ function HomePage() {
       {!error && !status && <p>Checking API…</p>}
       {status && (
         <p>
-          API is <strong>{status.status}</strong> as of{' '}
-          {new Date(status.time).toLocaleTimeString()}
+          API is <strong>{status.status}</strong> as of {new Date(status.time).toLocaleTimeString()}
         </p>
       )}
 
       <Card>
         <CardHeader>
           <CardTitle>Login to your account</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
+          <CardDescription>Enter your email below to login to your account</CardDescription>
           <CardAction>
             <Button variant="link">Sign Up</Button>
           </CardAction>
