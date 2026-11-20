@@ -1,7 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { sessionQuery } from '@/queries/session'
+import { sessionQuery } from '@/queries/sessionQuery'
 
 export function useSession() {
   const { data, isPending } = useQuery(sessionQuery)
-  return { user: data ?? null, isPending }
+  const user = data ?? null
+  const isAuthenticated = Boolean(user)
+
+  return {
+    user,
+    isPending,
+    isAuthenticated,
+  }
 }

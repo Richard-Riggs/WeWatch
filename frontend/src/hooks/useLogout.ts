@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from '@/lib/api'
-import { sessionQuery } from '@/queries/session'
+import { sessionQuery } from '@/queries/sessionQuery'
 
 export function useLogout() {
   const queryClient = useQueryClient()

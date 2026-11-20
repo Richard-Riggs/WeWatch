@@ -3,13 +3,13 @@ import { Clapperboard } from 'lucide-react'
 import { accountNavItem, mainNavItems } from '@/components/layout/navItems'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useSession } from '@/hooks/useSession'
 
 const linkButtonClasses = buttonVariants({ variant: 'ghost', size: 'lg' })
 const navLinkClasses = cn(linkButtonClasses, 'aria-[current=page]:bg-muted')
 
-type AppBarProps = { isAuthenticated: boolean }
-
-export default function AppBar({ isAuthenticated }: AppBarProps) {
+export default function AppBar() {
+  const { isPending, isAuthenticated } = useSession()
   return (
     <header className="sticky top-0 z-40 flex w-full justify-center border-b bg-background/80 backdrop-blur-md">
       <div className="flex h-14 w-full max-w-7xl items-center gap-4 px-4 md:h-16 md:px-6">
@@ -24,13 +24,19 @@ export default function AppBar({ isAuthenticated }: AppBarProps) {
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex gap-2">
+        <div className={cn('ml-auto gap-2', isPending ? 'hidden' : 'flex')}>
           {isAuthenticated ? (
-            <NavLink to={accountNavItem.to} className={cn(navLinkClasses, 'hidden md:inline-flex')}>
+            <NavLink
+              to={accountNavItem.to}
+              className={cn(
+                navLinkClasses,
+                'hidden animate-in duration-300 fade-in md:inline-flex'
+              )}
+            >
               {accountNavItem.label}
             </NavLink>
           ) : (
-            <>
+            <div className="flex animate-in gap-2 duration-300 fade-in">
               <Link to="/login" className={linkButtonClasses}>
                 Log in
               </Link>
@@ -40,7 +46,7 @@ export default function AppBar({ isAuthenticated }: AppBarProps) {
               >
                 Sign up
               </Link>
-            </>
+            </div>
           )}
         </div>
       </div>
