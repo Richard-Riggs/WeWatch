@@ -20,7 +20,7 @@ class Api::PasswordsController < ApplicationController
       @user.sessions.destroy_all
       head :no_content
     else
-      render json: { errors: @user.errors }, status: :unprocessable_content
+      render json: { errors: @user.errors.to_hash(true) }, status: :unprocessable_content
     end
   end
 

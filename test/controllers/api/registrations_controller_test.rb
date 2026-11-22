@@ -18,7 +18,7 @@ class Api::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     errors = response.parsed_body["errors"]
-    assert_includes errors["email_address"], "has already been taken"
-    assert_includes errors["password"], "is too short (minimum is 8 characters)"
+    assert_includes errors["email_address"], "Email address has already been taken"
+    assert_includes errors["password"], "Password is too short (minimum is 8 characters)"
   end
 end

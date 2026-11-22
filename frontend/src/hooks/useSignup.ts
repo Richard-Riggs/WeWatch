@@ -6,7 +6,6 @@ import type { User } from '@/types/user'
 export type SignupInput = {
   emailAddress: string
   password: string
-  passwordConfirmation?: string
 }
 
 export function useSignup() {

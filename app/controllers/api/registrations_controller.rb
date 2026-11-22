@@ -9,7 +9,7 @@ class Api::RegistrationsController < ApplicationController
       start_new_session_for @user
       render status: :created
     else
-      render json: { errors: @user.errors }, status: :unprocessable_content
+      render json: { errors: @user.errors.to_hash(true) }, status: :unprocessable_content
     end
   end
 end

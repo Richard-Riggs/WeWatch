@@ -36,7 +36,7 @@ class Api::PasswordsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert response.parsed_body.dig("errors", "password_confirmation").present?
+    assert_includes response.parsed_body.dig("errors", "password_confirmation"), "Password confirmation doesn't match Password"
   end
 
   test "update with a blank password is rejected" do
