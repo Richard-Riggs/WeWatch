@@ -4,12 +4,14 @@ import { accountNavItem, mainNavItems } from '@/components/layout/navItems'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useSession } from '@/hooks/useSession'
+import { useLoginPath } from '@/hooks/useLoginPath'
 
 const linkButtonClasses = buttonVariants({ variant: 'ghost', size: 'lg' })
 const navLinkClasses = cn(linkButtonClasses, 'aria-[current=page]:bg-muted')
 
 export default function AppBar() {
   const { isPending, isAuthenticated } = useSession()
+  const loginPath = useLoginPath()
   return (
     <header className="sticky top-0 z-40 flex w-full justify-center border-b bg-background/80 backdrop-blur-md">
       <div className="flex h-14 w-full max-w-7xl items-center gap-4 px-4 md:h-16 md:px-6">
@@ -37,7 +39,7 @@ export default function AppBar() {
             </NavLink>
           ) : (
             <div className="flex animate-in gap-2 duration-300 fade-in">
-              <Link to="/login" className={linkButtonClasses}>
+              <Link to={loginPath} className={linkButtonClasses}>
                 Log in
               </Link>
               <Link
