@@ -5,6 +5,8 @@ import NotFoundPage from '@/pages/NotFoundPage'
 import LoginPage from '@/pages/LoginPage'
 import AccountPage from '@/pages/AccountPage'
 import SignupPage from '@/pages/SignupPage'
+import { requireAuth } from '@/router/middleware/requireAuth'
+import { guestOnly } from '@/router/middleware/guestOnly'
 
 export const router = createBrowserRouter([
   {
@@ -12,9 +14,9 @@ export const router = createBrowserRouter([
     Component: AppLayout,
     children: [
       { index: true, Component: HomePage },
-      { path: 'account', Component: AccountPage },
-      { path: 'login', Component: LoginPage },
-      { path: 'signup', Component: SignupPage },
+      { path: 'account', Component: AccountPage, middleware: [requireAuth] },
+      { path: 'login', Component: LoginPage, middleware: [guestOnly] },
+      { path: 'signup', Component: SignupPage, middleware: [guestOnly] },
       { path: '*', Component: NotFoundPage },
     ],
   },
