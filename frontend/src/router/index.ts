@@ -7,11 +7,15 @@ import AccountPage from '@/pages/AccountPage'
 import SignupPage from '@/pages/SignupPage'
 import { requireAuth } from '@/router/middleware/requireAuth'
 import { guestOnly } from '@/router/middleware/guestOnly'
+import FullPageLoader from '@/components/layout/FullPageLoader'
+import RootErrorBoundary from '@/components/layout/RootErrorBoundary'
 
 export const router = createBrowserRouter([
   {
     path: '/',
     Component: AppLayout,
+    HydrateFallback: FullPageLoader,
+    ErrorBoundary: RootErrorBoundary,
     children: [
       { index: true, Component: HomePage },
       { path: 'account', Component: AccountPage, middleware: [requireAuth] },
