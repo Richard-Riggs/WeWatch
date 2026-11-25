@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { useMovies } from '@/hooks/useMovies'
 
 type Status = {
   status: string
@@ -18,6 +19,7 @@ type Status = {
 function HomePage() {
   const [status, setStatus] = useState<Status | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const test = useMovies(1)
 
   useEffect(() => {
     // Aborts the request if the component unmounts (StrictMode does this once in dev).

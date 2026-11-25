@@ -48,3 +48,10 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 end
+
+gem "faraday", "~> 2.15"
+gem "faraday-retry", "~> 2.4"
+
+group :test do
+  gem "webmock", "~> 3.41", require: false
+end

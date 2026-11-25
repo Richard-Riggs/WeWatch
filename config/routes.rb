@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     resource :session, only: %i[show create destroy]
     resource :registration, only: :create
     resources :passwords, param: :token, only: %i[create update]
+    resources :movies, only: %i[index show]
   end
 
   # SPA pages that the server links to (e.g. from emails). The catch-all below
