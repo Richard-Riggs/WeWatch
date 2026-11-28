@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { moviesQuery } from '@/queries/moviesQuery'
+import { type MoviesParams, moviesQuery } from '@/queries/moviesQuery'
 
-export function useMovies(page: number) {
-  const query = useQuery(moviesQuery(page))
+export function useMovies(params: MoviesParams) {
+  const query = useQuery(moviesQuery(params))
   return {
     query,
   }

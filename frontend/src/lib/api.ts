@@ -31,6 +31,7 @@ const client = axios.create({
 client.interceptors.request.use((config) => {
   // Convert request data to snake case before sending request
   if (config.data !== undefined) config.data = toSnakeCaseKeys(config.data)
+  if (config.params !== undefined) config.params = toSnakeCaseKeys(config.params)
   return config
 })
 
@@ -51,7 +52,8 @@ client.interceptors.response.use(
 )
 
 export const api = {
-  get: <T>(path: string) => client.get<T>(path).then((r) => r.data),
+  get: <T>(path: string, params: object = {}) =>
+    client.get<T>(path, { params }).then((r) => r.data),
   post: <T>(path: string, body?: unknown) => client.post<T>(path, body).then((r) => r.data),
   put: <T>(path: string, body?: unknown) => client.put<T>(path, body).then((r) => r.data),
   patch: <T>(path: string, body?: unknown) => client.patch<T>(path, body).then((r) => r.data),

@@ -1,4 +1,7 @@
 class Tmdb::Client
+  class Error < StandardError; end
+  class NotFound < Error; end
+
   def initialize
     @connection = Faraday.new(url: "https://api.themoviedb.org/3/") do |builder|
       builder.request :authorization, "Bearer", -> { Rails.application.credentials.dig(:tmdb, :read_access_token) }
@@ -17,7 +20,23 @@ class Tmdb::Client
     end
   end
 
-  def discover(page, type: :movie)
-    @connection.get("discover/#{type}", { page: page }).body
+  def discover(page:, genre_ids: [])
+    get("discover/movie", { page:, with_genres: Array(genre_ids).join(",").presence }, 6.hours)
   end
+
+  def search(page:, query:)
+    get("search/movie", { page:, query: query.presence }, 1.hour)
+  end
+
+  private
+    def get(path, params, expires_in)
+      params = params.compact
+      Rails.cache.fetch([ "tmdb", path, params ], expires_in:) do
+        @connection.get(path, params).body
+      end
+    rescue Faraday::ResourceNotFound
+      raise NotFound
+    rescue Faraday::Error => e
+      raise Error, e.message
+    end
 end
