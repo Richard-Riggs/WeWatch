@@ -4,6 +4,6 @@ class ApplicationController < ActionController::API
 
   private
     def render_too_many_requests
-      render json: { error: "Too many attempts. Try again later." }, status: :too_many_requests
+      render json: { error: "Too many requests. Try again later." }, status: :too_many_requests
     end
 end

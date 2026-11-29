@@ -13,5 +13,5 @@ export const sessionQuery = queryOptions({
       throw error
     }
   },
-  staleTime: 5 * 60 * 1000, // TODO: make global default?
+  staleTime: 5 * 60_000,
 })

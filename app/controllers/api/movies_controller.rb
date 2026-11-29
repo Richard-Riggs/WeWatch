@@ -1,11 +1,7 @@
 class Api::MoviesController < ApplicationController
+  include TmdbErrorHandling
   allow_unauthenticated_access
-  rescue_from Tmdb::Client::Error do |e|
-    Rails.error.report(e, handled: true)
-    head :bad_gateway
-  end
-  rescue_from Tmdb::Client::NotFound, with: -> { head :not_found }
-  rate_limit to: 10, within: 1.minute, with: -> { render_too_many_requests }
+  rate_limit to: 60, within: 1.minute, with: -> { render_too_many_requests }
 
   def index
     client = Tmdb::Client.new

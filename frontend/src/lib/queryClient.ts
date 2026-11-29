@@ -1,12 +1,13 @@
 import { QueryClient } from '@tanstack/react-query'
-import { ApiError } from '@/lib/api'
+import axios from 'axios'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Retry network failures and 5xx up to 3 times (the default).
+      staleTime: 60_000,
       retry: (failureCount, error) => {
-        return !(error instanceof ApiError && error.status < 500) && failureCount < 3
+        const isNetworkError = axios.isAxiosError(error) && !error.response
+        return isNetworkError && failureCount < 2
       },
     },
   },

@@ -42,7 +42,6 @@ client.interceptors.response.use(
     return response
   },
   (error: unknown) => {
-    // Errors thrown here cause requests to be retried.
     if (!axios.isAxiosError(error) || !error.response) throw error
 
     const { status, data } = error.response

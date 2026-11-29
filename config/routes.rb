@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     resource :registration, only: :create
     resources :passwords, param: :token, only: %i[create update]
     resources :movies, only: %i[index show]
+    resources :genres, only: :index
   end
 
   # SPA pages that the server links to (e.g. from emails). The catch-all below
