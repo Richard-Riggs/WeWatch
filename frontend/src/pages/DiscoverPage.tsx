@@ -1,16 +1,24 @@
-import { useMovies } from '@/hooks/useMovies'
+import { useRef } from 'react'
+import { useOnVisible } from '@/hooks/useOnVisible'
 import MovieCard, { MovieCardSkeleton } from '@/components/movies/MovieCard'
+import { useInfiniteMovies } from '@/hooks/useInfiniteMovies'
 
 export default function DiscoverPage() {
-  const { movies } = useMovies({})
+  const { movies, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteMovies(
+    {}
+  )
+
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  useOnVisible(sentinelRef, fetchNextPage, { enabled: hasNextPage && !isFetchingNextPage })
+
   return (
     <div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {movies && movies.map((movie) => <MovieCard key={`movie-${movie.id}`} movie={movie} />)}
-        {Array.from({ length: 10 }, (_, i) => (
-          <MovieCardSkeleton key={`skeleton-${i}`} />
-        ))}
+        {(isPending || isFetchingNextPage) &&
+          Array.from({ length: 10 }, (_, i) => <MovieCardSkeleton key={`skeleton-${i}`} />)}
       </div>
+      <div ref={sentinelRef} aria-hidden />
     </div>
   )
 }
