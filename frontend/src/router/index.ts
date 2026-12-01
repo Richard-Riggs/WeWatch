@@ -9,6 +9,7 @@ import { requireAuth } from '@/router/middleware/requireAuth'
 import { guestOnly } from '@/router/middleware/guestOnly'
 import FullPageLoader from '@/components/layout/FullPageLoader'
 import RootErrorBoundary from '@/components/layout/RootErrorBoundary'
+import DiscoverPage from '@/pages/DiscoverPage'
 
 export const router = createBrowserRouter([
   {
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: HomePage },
       { path: 'account', Component: AccountPage, middleware: [requireAuth] },
+      { path: 'discover', Component: DiscoverPage },
       { path: 'login', Component: LoginPage, middleware: [guestOnly] },
       { path: 'signup', Component: SignupPage, middleware: [guestOnly] },
       { path: '*', Component: NotFoundPage },
