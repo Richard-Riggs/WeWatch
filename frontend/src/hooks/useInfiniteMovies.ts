@@ -1,9 +1,9 @@
-import { moviesInfiniteQuery, type MoviesParams } from '@/queries/moviesQuery'
+import { moviesInfiniteQuery, type MovieFilters } from '@/queries/moviesQuery'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { uniqBy } from 'es-toolkit'
 
-export function useInfiniteMovies(params: Omit<MoviesParams, 'page'>) {
-  const query = useInfiniteQuery(moviesInfiniteQuery(params))
+export function useInfiniteMovies(filters: MovieFilters) {
+  const query = useInfiniteQuery(moviesInfiniteQuery(filters))
   const { data, fetchNextPage, hasNextPage, isPending, isFetchingNextPage } = query
   const allMovies = data?.pages.flatMap((p) => p.results)
   // Handles edge case where movies change pages between requests (due to, say, reordered popularity rankings).

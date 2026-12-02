@@ -2,11 +2,12 @@ import { useRef } from 'react'
 import { useOnVisible } from '@/hooks/useOnVisible'
 import MovieCard, { MovieCardSkeleton } from '@/components/movies/MovieCard'
 import { useInfiniteMovies } from '@/hooks/useInfiniteMovies'
+import { useMovieFilters } from '@/hooks/useMovieFilters'
 
 export default function DiscoverPage() {
-  const { movies, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteMovies(
-    {}
-  )
+  const { filters } = useMovieFilters()
+  const { movies, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useInfiniteMovies(filters)
 
   const sentinelRef = useRef<HTMLDivElement>(null)
   useOnVisible(sentinelRef, fetchNextPage, { enabled: hasNextPage && !isFetchingNextPage })

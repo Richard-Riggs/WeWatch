@@ -10,7 +10,7 @@ export default function MovieCard({ movie }: Props) {
   return (
     <div>
       <MoviePoster posterPath={movie.posterPath} />
-      <div className="mt-2 text-sm">{movie.title}</div>
+      <div className="mt-2 truncate text-sm">{movie.title}</div>
       <div className="text-xs text-muted-foreground">{movie.releaseDate.split('-')[0]}</div>
     </div>
   )

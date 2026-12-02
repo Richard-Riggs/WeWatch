@@ -1,9 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { Movie } from '@/types/movie'
 
-export type MoviesParams = {
-  page?: number
+export type MovieFilters = {
   genreIds?: number[]
   query?: string
 }
@@ -15,18 +14,10 @@ export type MoviesResponse = {
   totalResults: number
 }
 
-export const moviesQuery = (params: MoviesParams) => {
-  return queryOptions({
-    queryKey: ['movies', params],
-    queryFn: () => api.get<MoviesResponse>(`/movies`, params),
-    staleTime: 10 * 60_000,
-  })
-}
-
-export const moviesInfiniteQuery = (params: Omit<MoviesParams, 'page'>) => {
+export const moviesInfiniteQuery = (filters: MovieFilters) => {
   return infiniteQueryOptions({
-    queryKey: ['movies', 'infinite', params],
-    queryFn: ({ pageParam }) => api.get<MoviesResponse>(`/movies`, { ...params, page: pageParam }),
+    queryKey: ['movies', 'infinite', filters],
+    queryFn: ({ pageParam }) => api.get<MoviesResponse>(`/movies`, { ...filters, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last) => {
       return last.page < Math.min(last.totalPages, 500) ? last.page + 1 : undefined
