@@ -11,7 +11,7 @@ export default function MoviePoster({ posterPath }: Props) {
   const [imageFailed, setImageFailed] = useState(false)
 
   return (
-    <div className="aspect-2/3 overflow-hidden rounded-md bg-muted outline-1 -outline-offset-1 outline-foreground/10">
+    <div className="aspect-2/3 overflow-hidden rounded-md bg-muted outline-1 -outline-offset-1 outline-foreground/10 transition-[outline-color] hover:outline-foreground/30">
       {posterPath && !imageFailed ? (
         <img
           className="size-full rounded-md object-cover outline-1 -outline-offset-1 outline-foreground/10"

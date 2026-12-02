@@ -3,7 +3,7 @@ import { useOnVisible } from '@/hooks/useOnVisible'
 import MovieCard, { MovieCardSkeleton } from '@/components/movies/MovieCard'
 import { useInfiniteMovies } from '@/hooks/useInfiniteMovies'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
-
+import MovieFiltersBar from '@/components/movies/MovieFiltersBar'
 export default function DiscoverPage() {
   const { filters } = useMovieFilters()
   const { movies, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
@@ -14,7 +14,9 @@ export default function DiscoverPage() {
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+      <MovieFiltersBar />
+      <div className="text-xl font-bold">Popular Movies</div>
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {movies && movies.map((movie) => <MovieCard key={`movie-${movie.id}`} movie={movie} />)}
         {(isPending || isFetchingNextPage) &&
           Array.from({ length: 10 }, (_, i) => <MovieCardSkeleton key={`skeleton-${i}`} />)}
