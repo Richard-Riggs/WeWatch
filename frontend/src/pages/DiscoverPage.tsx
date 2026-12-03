@@ -15,7 +15,7 @@ export default function DiscoverPage() {
   return (
     <div>
       <MovieFiltersBar />
-      <div className="text-xl font-bold">Popular Movies</div>
+      <div className="mt-2 text-xl font-bold">Popular Movies</div>
       <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {movies && movies.map((movie) => <MovieCard key={`movie-${movie.id}`} movie={movie} />)}
         {(isPending || isFetchingNextPage) &&

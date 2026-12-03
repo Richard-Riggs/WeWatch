@@ -47,7 +47,7 @@ export default function MovieFiltersBar() {
     <div className="sticky top-14 z-30 -mx-4 -mt-6 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:rounded-b-xl xl:border xl:border-t-0">
       <div className="flex items-center gap-2">
         {isSearch ? (
-          <Form onFormSubmit={handleSearchSubmit} className="flex-1 md:ml-auto md:max-w-md">
+          <Form onFormSubmit={handleSearchSubmit} className="flex-1">
             <InputGroup className="h-9">
               <InputGroupInput
                 ref={autoFocusWithoutScroll}
