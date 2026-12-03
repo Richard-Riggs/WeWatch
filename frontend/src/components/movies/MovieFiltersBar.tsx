@@ -44,21 +44,10 @@ export default function MovieFiltersBar() {
   }
 
   return (
-    <div className="sticky top-14 z-30 -mx-4 -mt-6 bg-background/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6">
+    <div className="sticky top-14 z-30 -mx-4 -mt-6 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:rounded-b-xl xl:border xl:border-t-0">
       <div className="flex items-center gap-2">
-        <Toggle
-          variant="secondary"
-          size="lg"
-          className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:px-0 md:pl-2"
-          pressed={isSearch}
-          onPressedChange={toggleIsSearch}
-        >
-          <Search className="size-5" />
-          <span className="max-md:sr-only">Search</span>
-        </Toggle>
-
         {isSearch ? (
-          <Form onFormSubmit={handleSearchSubmit} className="flex-1 md:max-w-md">
+          <Form onFormSubmit={handleSearchSubmit} className="flex-1 md:ml-auto md:max-w-md">
             <InputGroup className="h-9">
               <InputGroupInput
                 ref={autoFocusWithoutScroll}
@@ -84,15 +73,6 @@ export default function MovieFiltersBar() {
           </Form>
         ) : (
           <>
-            <Button
-              variant="secondary"
-              size="lg"
-              className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-9 max-md:px-0 md:pl-2"
-            >
-              <SlidersHorizontal className="size-5" />
-              <span className="sr-only md:not-sr-only">Filters</span>
-            </Button>
-
             <div className="-m-1 min-w-0 flex-1 scroll-fade-x [scrollbar-width:none] overflow-x-auto p-1">
               <ToggleGroup
                 variant="outline"
@@ -112,8 +92,28 @@ export default function MovieFiltersBar() {
                 ))}
               </ToggleGroup>
             </div>
+
+            <Button
+              variant="secondary"
+              size="lg"
+              className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-9 max-md:px-0 md:pl-2"
+            >
+              <SlidersHorizontal className="size-5" />
+              <span className="sr-only md:not-sr-only">Filters</span>
+            </Button>
           </>
         )}
+
+        <Toggle
+          variant="secondary"
+          size="lg"
+          className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:px-0 md:pl-2"
+          pressed={isSearch}
+          onPressedChange={toggleIsSearch}
+        >
+          <Search className="size-5" />
+          <span className="max-md:sr-only">Search</span>
+        </Toggle>
       </div>
     </div>
   )
