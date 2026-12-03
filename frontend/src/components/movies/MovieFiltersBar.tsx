@@ -10,27 +10,53 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@/components/ui/input-group'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Form } from '@base-ui/react'
 import { autoFocusWithoutScroll, blurActiveElement } from '@/lib/dom'
+import type { MovieFilters } from '@/queries/moviesQuery'
 
 export default function MovieFiltersBar() {
   const { genres } = useGenres()
   const { filters, setFilters } = useMovieFilters()
 
   const [isSearch, setIsSearch] = useState(typeof filters.query !== 'undefined')
+  const [filtersBeforeSearch, setFiltersBeforeSearch] = useState<MovieFilters>({})
   const toggleIsSearch = () => {
+    const newIsSearchVal = !isSearch
+    if (newIsSearchVal) {
+      setFiltersBeforeSearch(filters)
+    } else if (filters.query !== undefined) {
+      setFilters(filtersBeforeSearch)
+    }
+
     setSearchVal('')
-    setIsSearch(!isSearch)
+    setIsSearch(newIsSearchVal)
   }
 
   const [searchVal, setSearchVal] = useState(filters?.query ?? '')
+
+  // Sync with the URL on back/forward
+  const [prevQuery, setPrevQuery] = useState(filters.query)
+  if (filters.query !== prevQuery) {
+    setPrevQuery(filters.query)
+    setIsSearch(filters.query !== undefined)
+    setSearchVal(filters.query ?? '')
+  }
+
+  // Focuses the search input after clear
   const clearSearch = (e: React.MouseEvent<HTMLButtonElement>) => {
     setSearchVal('')
     e.currentTarget
       .closest('[data-slot=input-group]')
       ?.querySelector('input')
       ?.focus({ preventScroll: true })
+  }
+  const searchToggleRef = useRef<HTMLButtonElement>(null)
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Escape') return
+    e.preventDefault()
+    toggleIsSearch()
+    searchToggleRef.current?.focus()
   }
   const handleSearchSubmit = () => {
     if (!searchVal) return
@@ -44,7 +70,7 @@ export default function MovieFiltersBar() {
   }
 
   return (
-    <div className="sticky top-14 z-30 -mx-4 -mt-6 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:rounded-b-xl xl:border xl:border-t-0">
+    <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:rounded-b-xl xl:border xl:border-t-0">
       <div className="flex items-center gap-2">
         {isSearch ? (
           <Form onFormSubmit={handleSearchSubmit} className="flex-1">
@@ -53,6 +79,7 @@ export default function MovieFiltersBar() {
                 ref={autoFocusWithoutScroll}
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
                 type="search"
                 placeholder="Search..."
                 className="[&::-webkit-search-cancel-button]:appearance-none"
@@ -105,6 +132,7 @@ export default function MovieFiltersBar() {
         )}
 
         <Toggle
+          ref={searchToggleRef}
           variant="secondary"
           size="lg"
           className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:px-0 md:pl-2"
