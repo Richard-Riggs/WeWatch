@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
 import AppBar from '@/components/layout/AppBar'
 import BottomNav from '@/components/layout/BottomNav'
 import MainShell from '@/components/layout/MainShell'
@@ -11,6 +11,7 @@ export default function AppLayout() {
         <Outlet />
       </MainShell>
       <BottomNav />
+      <ScrollRestoration />
     </div>
   )
 }
