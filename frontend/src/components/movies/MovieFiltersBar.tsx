@@ -8,15 +8,24 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@/components/ui/input-group'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { cn } from 'cn'
 import { Form } from '@base-ui/react'
-import { autoFocusWithoutScroll, blurActiveElement } from '@/lib/dom'
+import { blurActiveElement, dismissKeyboardOnSwipe, preventFocusScrollOnTouch } from '@/lib/dom'
 import type { MovieFilters } from '@/queries/moviesQuery'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
 
 export default function MovieFiltersBar() {
   const { filters, setFilters } = useMovieFilters()
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const searchInputCallbackRef = useCallback((el: HTMLInputElement | null) => {
+    searchInputRef.current = el
+    const cleanups = [preventFocusScrollOnTouch(el), dismissKeyboardOnSwipe(el)]
+    return () => cleanups.forEach((cleanup) => cleanup?.())
+  }, [])
 
   const [isSearch, setIsSearch] = useState(typeof filters.query !== 'undefined')
   const [filtersBeforeSearch, setFiltersBeforeSearch] = useState<MovieFilters>({})
@@ -29,7 +38,11 @@ export default function MovieFiltersBar() {
     }
 
     setSearchVal('')
-    setIsSearch(newIsSearchVal)
+    // Commit now so the input is no longer inert, then focus it during the tap (iOS only
+    // opens the keyboard for focus inside a user gesture).
+    // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- focus must happen in this event
+    flushSync(() => setIsSearch(newIsSearchVal))
+    if (newIsSearchVal) searchInputRef.current?.focus({ preventScroll: true })
   }
 
   const [searchVal, setSearchVal] = useState(filters?.query ?? '')
@@ -70,34 +83,19 @@ export default function MovieFiltersBar() {
   return (
     <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:rounded-b-xl xl:border xl:border-t-0">
       <div className="flex items-center gap-2">
-        {isSearch ? (
-          <Form onFormSubmit={handleSearchSubmit} className="flex-1">
-            <InputGroup className="h-9">
-              <InputGroupInput
-                ref={autoFocusWithoutScroll}
-                value={searchVal}
-                onChange={(e) => setSearchVal(e.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                type="search"
-                placeholder="Search..."
-                className="[&::-webkit-search-cancel-button]:appearance-none"
-              />
-              {searchVal && (
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton
-                    size="icon-sm"
-                    aria-label="Clear search"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={clearSearch}
-                  >
-                    <X />
-                  </InputGroupButton>
-                </InputGroupAddon>
-              )}
-            </InputGroup>
-          </Form>
-        ) : (
-          <>
+        <div
+          className={cn(
+            'grid flex-1 items-center transition-[grid-template-columns] duration-300 ease-in-out motion-reduce:transition-none',
+            isSearch ? 'grid-cols-[0fr_1fr]' : 'grid-cols-[1fr_0fr]'
+          )}
+        >
+          <div
+            className={cn(
+              '-m-1 flex min-w-0 items-center gap-2 overflow-hidden p-1 transition-opacity duration-300 motion-reduce:transition-none',
+              isSearch && 'opacity-0'
+            )}
+            inert={isSearch}
+          >
             <div className="-m-1 min-w-0 flex-1 scroll-fade-x [scrollbar-width:none] overflow-x-auto p-1">
               <GenreToggleGroup value={filters.genreIds ?? []} onValueChange={handleGenresChange} />
             </div>
@@ -114,8 +112,41 @@ export default function MovieFiltersBar() {
                 </Button>
               }
             />
-          </>
-        )}
+          </div>
+          <div
+            className={cn(
+              '-m-1 min-w-0 overflow-hidden p-1 transition-opacity duration-300 motion-reduce:transition-none',
+              !isSearch && 'opacity-0'
+            )}
+            inert={!isSearch}
+          >
+            <Form onFormSubmit={handleSearchSubmit}>
+              <InputGroup className="h-9">
+                <InputGroupInput
+                  ref={searchInputCallbackRef}
+                  value={searchVal}
+                  onChange={(e) => setSearchVal(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  type="search"
+                  placeholder="Search..."
+                  className="[&::-webkit-search-cancel-button]:appearance-none"
+                />
+                {searchVal && (
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      size="icon-sm"
+                      aria-label="Clear search"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={clearSearch}
+                    >
+                      <X />
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                )}
+              </InputGroup>
+            </Form>
+          </div>
+        </div>
 
         <Toggle
           ref={searchToggleRef}
