@@ -82,8 +82,10 @@ builder:
   #   - RAILS_MASTER_KEY
 
 # Ubuntu AMIs block root login, so connect as ubuntu (added to the docker group on first boot).
+# SSH is tunnelled through SSM Session Manager, so no inbound port 22 is needed.
 ssh:
   user: ubuntu
+  proxy_command: aws ssm start-session --region us-east-2 --target i-006db705d59b1d7ac --document-name AWS-StartSSHSession --parameters portNumber=%p
 
 # Use accessory services (secrets come from .kamal/secrets).
 accessories:

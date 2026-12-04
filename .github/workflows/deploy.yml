@@ -36,6 +36,12 @@ jobs:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-2
 
+      - name: Install the Session Manager plugin
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/session-manager-plugin.deb" \
+            https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_arm64/session-manager-plugin.deb
+          sudo dpkg -i "$RUNNER_TEMP/session-manager-plugin.deb"
+
       - name: Set up SSH
         uses: webfactory/ssh-agent@v0.10.0
         with:
