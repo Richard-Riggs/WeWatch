@@ -1,9 +1,7 @@
-import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Toggle } from '@/components/ui/toggle'
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import {
   InputGroup,
   InputGroupAddon,
@@ -14,9 +12,10 @@ import { useRef, useState } from 'react'
 import { Form } from '@base-ui/react'
 import { autoFocusWithoutScroll, blurActiveElement } from '@/lib/dom'
 import type { MovieFilters } from '@/queries/moviesQuery'
+import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
+import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
 
 export default function MovieFiltersBar() {
-  const { genres } = useGenres()
   const { filters, setFilters } = useMovieFilters()
 
   const [isSearch, setIsSearch] = useState(typeof filters.query !== 'undefined')
@@ -64,9 +63,8 @@ export default function MovieFiltersBar() {
     setFilters({ query: searchVal })
   }
 
-  const selectedGenres = filters.genreIds?.map(String) ?? []
-  const handleGenresChange = (value: string[]) => {
-    setFilters({ ...filters, query: undefined, genreIds: value.map(Number) })
+  const handleGenresChange = (genreIds: number[]) => {
+    setFilters({ ...filters, query: undefined, genreIds })
   }
 
   return (
@@ -101,33 +99,21 @@ export default function MovieFiltersBar() {
         ) : (
           <>
             <div className="-m-1 min-w-0 flex-1 scroll-fade-x [scrollbar-width:none] overflow-x-auto p-1">
-              <ToggleGroup
-                variant="outline"
-                size="sm"
-                aria-label="Genres"
-                value={selectedGenres}
-                onValueChange={handleGenresChange}
-              >
-                {genres?.map((genre) => (
-                  <ToggleGroupItem
-                    key={genre.id}
-                    value={String(genre.id)}
-                    className="aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/80"
-                  >
-                    {genre.name}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
+              <GenreToggleGroup value={filters.genreIds ?? []} onValueChange={handleGenresChange} />
             </div>
 
-            <Button
-              variant="secondary"
-              size="lg"
-              className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-9 max-md:px-0 md:pl-2"
-            >
-              <SlidersHorizontal className="size-5" />
-              <span className="sr-only md:not-sr-only">Filters</span>
-            </Button>
+            <MovieFiltersSheet
+              trigger={
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-9 max-md:px-0 md:pl-2"
+                >
+                  <SlidersHorizontal className="size-5" />
+                  <span className="sr-only md:not-sr-only">Filters</span>
+                </Button>
+              }
+            />
           </>
         )}
 
@@ -139,7 +125,7 @@ export default function MovieFiltersBar() {
           pressed={isSearch}
           onPressedChange={toggleIsSearch}
         >
-          <Search className="size-5" />
+          {isSearch ? <SearchX className="size-5" /> : <Search className="size-5" />}
           <span className="max-md:sr-only">Search</span>
         </Toggle>
       </div>

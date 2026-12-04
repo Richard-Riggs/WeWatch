@@ -1,0 +1,72 @@
+require "test_helper"
+
+class Tmdb::ClientTest < ActiveSupport::TestCase
+  DISCOVER_URL = "https://api.themoviedb.org/3/discover/movie"
+  EMPTY_PAGE = { page: 1, results: [], total_pages: 0, total_results: 0 }.to_json
+
+  setup do
+    @client = Tmdb::Client.new
+  end
+
+  test "discover sorts by popularity by default" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc")
+
+    @client.discover(page: 1)
+
+    assert_requested stub
+  end
+
+  test "discover joins genre ids with a pipe so any genre matches" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", with_genres: "27|35")
+
+    @client.discover(page: 1, genre_ids: [ "27", "35" ])
+
+    assert_requested stub
+  end
+
+  test "discover sorts by rating with a vote count floor" do
+    stub = stub_discover(page: "1", sort_by: "vote_average.desc", "vote_count.gte": "300")
+
+    @client.discover(page: 1, sort: "rating")
+
+    assert_requested stub
+  end
+
+  test "discover sorts by release date, excluding unreleased movies" do
+    travel_to Date.new(2026, 12, 3) do
+      stub = stub_discover(
+        page: "1",
+        sort_by: "primary_release_date.desc",
+        "primary_release_date.lte": "2026-12-03",
+        "vote_count.gte": "50"
+      )
+
+      @client.discover(page: 1, sort: "release_date")
+
+      assert_requested stub
+    end
+  end
+
+  test "discover sorts by title with a vote count floor" do
+    stub = stub_discover(page: "1", sort_by: "title.asc", "vote_count.gte": "300")
+
+    @client.discover(page: 1, sort: "title")
+
+    assert_requested stub
+  end
+
+  test "discover falls back to popularity for an unknown sort" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc")
+
+    @client.discover(page: 1, sort: "revenue")
+
+    assert_requested stub
+  end
+
+  private
+    def stub_discover(query)
+      stub_request(:get, DISCOVER_URL)
+        .with(query: query)
+        .to_return(body: EMPTY_PAGE, headers: { "Content-Type" => "application/json" })
+    end
+end

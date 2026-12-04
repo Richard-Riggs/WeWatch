@@ -125,7 +125,10 @@
     @apply bg-background text-foreground;
   }
   button:not(:disabled),
-  [role='button']:not(:disabled) {
+  [role='button']:not(:disabled),
+  [role='radio']:not([data-disabled]),
+  [role='checkbox']:not([data-disabled]),
+  label:has([role='radio'], [role='checkbox']) {
     cursor: pointer;
   }
   html {

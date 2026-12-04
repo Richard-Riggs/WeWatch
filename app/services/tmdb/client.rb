@@ -21,8 +21,9 @@ module Tmdb
       end
     end
 
-    def discover(page:, genre_ids: [])
-      get("discover/movie", { page:, with_genres: Array(genre_ids).join("|").presence }, 6.hours)
+    def discover(page:, genre_ids: [], sort: nil)
+      params = { page:, with_genres: Array(genre_ids).join("|").presence }
+      get("discover/movie", params.merge(sort_params(sort)), 6.hours)
     end
 
     def search(page:, query:)
@@ -34,6 +35,20 @@ module Tmdb
     end
 
     private
+      # Vote-count floors keep obscure titles with a handful of votes out of the results.
+      def sort_params(sort)
+        case sort
+        when "rating"
+          { sort_by: "vote_average.desc", "vote_count.gte": 300 }
+        when "release_date"
+          { sort_by: "primary_release_date.desc", "primary_release_date.lte": Date.current.iso8601, "vote_count.gte": 50 }
+        when "title"
+          { sort_by: "title.asc", "vote_count.gte": 300 }
+        else
+          { sort_by: "popularity.desc" }
+        end
+      end
+
       def get(path, params, expires_in)
         params = params.compact
         Rails.cache.fetch([ "tmdb", path, params ], expires_in:) do

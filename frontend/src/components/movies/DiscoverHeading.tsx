@@ -1,9 +1,15 @@
 import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import type { Genre } from '@/types/genre'
-import type { MovieFilters } from '@/queries/moviesQuery'
+import type { MovieFilters, MovieSort } from '@/queries/moviesQuery'
 
 const MAX_NAMED_GENRES = 3
+const sortPrefixes: Record<MovieSort, string> = {
+  popularity: 'Popular',
+  rating: 'Top Rated',
+  release_date: 'Newest',
+  title: 'A–Z',
+}
 const genreListFormat = new Intl.ListFormat('en', { type: 'disjunction' })
 
 function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
@@ -13,9 +19,10 @@ function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
     .filter((genre) => filters.genreIds?.includes(genre.id))
     .map((genre) => genre.name)
 
-  if (names.length === 0) return 'Popular Movies'
-  if (names.length > MAX_NAMED_GENRES) return `Popular in ${names.length} genres`
-  return `Popular in ${genreListFormat.format(names)}`
+  const prefix = sortPrefixes[filters.sort ?? 'popularity']
+  if (names.length === 0) return `${prefix} Movies`
+  if (names.length > MAX_NAMED_GENRES) return `${prefix} in ${names.length} genres`
+  return `${prefix} in ${genreListFormat.format(names)}`
 }
 
 export default function DiscoverHeading() {
