@@ -12,4 +12,21 @@ class MovieTest < ActiveSupport::TestCase
     assert_not movie.valid?
     assert movie.errors.of_kind?(:tmdb_id, :taken)
   end
+
+  test "import stores a new movie from TMDb" do
+    stub = stub_tmdb_movie(329865)
+
+    movie = assert_difference("Movie.count", 1) { Movie.import(329865) }
+
+    assert_equal("Arrival", movie.title)
+    assert_equal(116, movie.runtime)
+    assert_requested stub
+  end
+
+  test "import returns a stored movie without calling TMDb" do
+    assert_no_difference("Movie.count") do
+      assert_equal(movies(:dune), Movie.import(movies(:dune).tmdb_id))
+    end
+    assert_not_requested :get, /api\.themoviedb\.org/
+  end
 end

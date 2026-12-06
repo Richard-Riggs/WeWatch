@@ -10,7 +10,7 @@ Rails.application.routes.draw do
     resource :session, only: %i[show create destroy]
     resource :registration, only: :create
     resources :passwords, param: :token, only: %i[create update]
-    resources :movies, only: %i[index show]
+    resources :movies, only: %i[index show], constraints: { id: /\d+/ }
     resources :genres, only: :index
   end
 

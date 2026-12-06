@@ -63,6 +63,20 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_requested stub
   end
 
+  test "movie fetches details by id" do
+    stub = stub_request(:get, "https://api.themoviedb.org/3/movie/329865")
+      .to_return(body: { id: 329865, title: "Arrival" }.to_json, headers: { "Content-Type" => "application/json" })
+
+    assert_equal("Arrival", @client.movie("329865")[:title])
+    assert_requested stub
+  end
+
+  test "movie raises NotFound for an unknown id" do
+    stub_request(:get, "https://api.themoviedb.org/3/movie/1").to_return(status: 404)
+
+    assert_raises(Tmdb::Client::NotFound) { @client.movie(1) }
+  end
+
   private
     def stub_discover(query)
       stub_request(:get, DISCOVER_URL)

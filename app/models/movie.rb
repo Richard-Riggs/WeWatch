@@ -5,4 +5,10 @@ class Movie < ApplicationRecord
 
   validates :tmdb_id, presence: true, uniqueness: true
   validates :details, presence: true
+
+  def self.import(tmdb_id, client: Tmdb::Client.new)
+    find_by(tmdb_id:) || create_or_find_by!(tmdb_id:) do |movie|
+      movie.details = client.movie(tmdb_id)
+    end
+  end
 end

@@ -15,6 +15,6 @@ class Api::MoviesController < ApplicationController
   end
 
   def show
-    @movie = Tmdb::Client.new.discover(page: 1)[0]
+    @movie = Tmdb::Client.new.movie(params[:id])
   end
 end
