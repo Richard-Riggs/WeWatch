@@ -34,6 +34,10 @@ module Tmdb
       get("genre/movie/list", {}, 1.week)
     end
 
+    def movie(id)
+      get("movie/#{Integer(id)}", {}, 1.day)
+    end
+
     private
       # Vote-count floors keep obscure titles with a handful of votes out of the results.
       def sort_params(sort)

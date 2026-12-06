@@ -10,9 +10,34 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_192257) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_021928) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "movie_list_items", force: :cascade do |t|
+    t.bigint "movie_list_id", null: false
+    t.bigint "movie_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["movie_id"], name: "index_movie_list_items_on_movie_id"
+    t.index ["movie_list_id", "movie_id"], name: "index_movie_list_items_on_movie_list_id_and_movie_id", unique: true
+  end
+
+  create_table "movie_lists", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_movie_lists_on_user_id"
+  end
+
+  create_table "movies", force: :cascade do |t|
+    t.bigint "tmdb_id", null: false
+    t.jsonb "details", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tmdb_id"], name: "index_movies_on_tmdb_id", unique: true
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -31,5 +56,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_15_192257) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "movie_list_items", "movie_lists"
+  add_foreign_key "movie_list_items", "movies"
+  add_foreign_key "movie_lists", "users"
   add_foreign_key "sessions", "users"
 end

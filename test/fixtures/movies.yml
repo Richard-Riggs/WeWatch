@@ -1,0 +1,5 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+dune:
+  tmdb_id: 438631
+  details: { "title": "Dune", "poster_path": "/d5NXSklXo0qyIYkgV94XAgMIckC.jpg", "release_date": "2021-09-15", "runtime": 155 }
