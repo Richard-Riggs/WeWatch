@@ -1,0 +1,87 @@
+require "test_helper"
+
+class Api::MovieListsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @list = movie_lists(:one)
+    sign_in_as(users(:one))
+  end
+
+  test "requires sign-in" do
+    sign_out
+
+    get api_movie_lists_path, as: :json
+
+    assert_response :unauthorized
+  end
+
+  test "index returns only the user's lists with counts and posters" do
+    MovieList.create!(user: users(:two), name: "Not yours")
+
+    get api_movie_lists_path, as: :json
+
+    assert_response :success
+    lists = response.parsed_body["movie_lists"]
+    assert_equal([ "Friday night" ], lists.pluck("name"))
+    assert_equal(1, lists.first["movie_count"])
+    assert_equal([ movies(:dune).poster_path ], lists.first["poster_paths"])
+  end
+
+  test "show returns the list with its movies" do
+    get api_movie_list_path(@list), as: :json
+
+    assert_response :success
+    items = response.parsed_body.dig("movie_list", "items")
+    assert_equal(movies(:dune).tmdb_id, items.first.dig("movie", "id"))
+    assert_equal("Dune", items.first.dig("movie", "title"))
+  end
+
+  test "another user's list is not found" do
+    sign_in_as(users(:two))
+
+    get api_movie_list_path(@list), as: :json
+
+    assert_response :not_found
+  end
+
+  test "create makes a list for the signed-in user" do
+    assert_difference("users(:one).movie_lists.count", 1) do
+      post api_movie_lists_path, params: { name: "Date night" }, as: :json
+    end
+
+    assert_response :created
+    assert_equal("Date night", response.parsed_body.dig("movie_list", "name"))
+  end
+
+  test "create with a blank name returns field errors" do
+    assert_no_difference("MovieList.count") do
+      post api_movie_lists_path, params: { name: " " }, as: :json
+    end
+
+    assert_response :unprocessable_content
+    assert_includes(response.parsed_body.dig("errors", "name"), "Name can't be blank")
+  end
+
+  test "update renames the list" do
+    patch api_movie_list_path(@list), params: { name: "Saturday night" }, as: :json
+
+    assert_response :success
+    assert_equal("Saturday night", @list.reload.name)
+  end
+
+  test "update can't rename another user's list" do
+    sign_in_as(users(:two))
+
+    patch api_movie_list_path(@list), params: { name: "Mine now" }, as: :json
+
+    assert_response :not_found
+    assert_equal("Friday night", @list.reload.name)
+  end
+
+  test "destroy deletes the list" do
+    assert_difference("MovieList.count", -1) do
+      delete api_movie_list_path(@list), as: :json
+    end
+
+    assert_response :no_content
+  end
+end
