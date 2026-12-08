@@ -53,7 +53,7 @@ gem "faraday", "~> 2.15"
 gem "faraday-retry", "~> 2.4"
 
 group :test do
-  gem "webmock", "~> 3.41", require: false
+  gem "webmock", "~> 4.3", require: false
 end
 
 gem "pundit", "~> 2.5"
