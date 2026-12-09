@@ -1,6 +1,7 @@
 import { Bookmark } from 'lucide-react'
 import { cn } from 'cn'
 import type { Movie } from '@/types/movie'
+import ListPicker from '@/components/lists/ListPicker'
 import {
   Popover,
   PopoverContent,
@@ -35,11 +36,12 @@ export default function AddToListButton({ movie, className }: Props) {
       >
         <Bookmark className="size-5 icon-shadow" aria-hidden />
       </PopoverTrigger>
-      <PopoverContent align="end">
-        <PopoverHeader>
-          <PopoverTitle>Add to list</PopoverTitle>
+      <PopoverContent align="end" className="w-80 gap-0 p-0">
+        <PopoverHeader className="border-b px-4 py-3">
+          <PopoverTitle className="text-base font-semibold">Add to list</PopoverTitle>
           <PopoverDescription>{heading}</PopoverDescription>
         </PopoverHeader>
+        <ListPicker />
       </PopoverContent>
     </Popover>
   )
