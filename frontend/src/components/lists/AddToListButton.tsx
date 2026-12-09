@@ -1,6 +1,14 @@
 import { Bookmark } from 'lucide-react'
 import { cn } from 'cn'
 import type { Movie } from '@/types/movie'
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 
 type Props = {
   movie: Movie
@@ -8,16 +16,31 @@ type Props = {
 }
 
 export default function AddToListButton({ movie, className }: Props) {
+  const year = movie.releaseDate.split('-')[0]
+  const heading = year ? `${movie.title} (${year})` : movie.title
+
   return (
-    <button
-      type="button"
-      className={cn(
-        'flex size-11 items-center justify-center rounded-md text-white opacity-80 transition-opacity outline-none hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50',
-        className
-      )}
-      aria-label={`Add ${movie.title} to a list`}
-    >
-      <Bookmark className="size-5 icon-shadow" aria-hidden />
-    </button>
+    <Popover>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            className={cn(
+              'flex size-11 items-center justify-center rounded-md text-white opacity-80 transition-opacity outline-none hover:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50',
+              className
+            )}
+          />
+        }
+        aria-label={`Add ${movie.title} to a list`}
+      >
+        <Bookmark className="size-5 icon-shadow" aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent align="end">
+        <PopoverHeader>
+          <PopoverTitle>Add to list</PopoverTitle>
+          <PopoverDescription>{heading}</PopoverDescription>
+        </PopoverHeader>
+      </PopoverContent>
+    </Popover>
   )
 }
