@@ -1,5 +1,7 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import ListPickerRow from '@/components/lists/ListPickerRow'
+import NewListForm from '@/components/lists/NewListForm'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMovieLists } from '@/hooks/useMovieLists'
@@ -11,6 +13,7 @@ type Props = {
 
 export default function ListPicker({ movieId }: Props) {
   const { movieLists, query } = useMovieLists()
+  const [isCreating, setIsCreating] = useState(false)
 
   if (!movieLists) {
     return query.isError ? (
@@ -29,7 +32,30 @@ export default function ListPicker({ movieId }: Props) {
     return <p className="px-4 py-3 text-muted-foreground">No lists yet</p>
   }
 
-  return <ListPickerRows lists={movieLists} movieId={movieId} />
+  return (
+    <>
+      <ListPickerRows lists={movieLists} movieId={movieId} />
+      {isCreating ? (
+        <NewListForm
+          movieId={movieId}
+          submitLabel="Create"
+          onCreated={() => setIsCreating(false)}
+          onCancel={() => setIsCreating(false)}
+        />
+      ) : (
+        <div className="border-t p-1.5">
+          <Button
+            variant="ghost"
+            className="h-10 w-full justify-start gap-3 px-2.5"
+            onClick={() => setIsCreating(true)}
+          >
+            <Plus className="size-5" aria-hidden />
+            New list
+          </Button>
+        </div>
+      )}
+    </>
+  )
 }
 
 function ListPickerRows({ lists, movieId }: { lists: MovieList[]; movieId: number }) {
