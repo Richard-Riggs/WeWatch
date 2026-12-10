@@ -5,30 +5,20 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useNext } from '@/hooks/useNext'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
-import { toast } from '@/components/ui/toast'
 import { ApiError } from '@/lib/apiError'
-import { authErrorMessage } from '@/lib/auth'
 import { Spinner } from '@/components/ui/spinner'
 import { Link } from 'react-router'
 import PageHeading from '@/components/layout/PageHeading'
 import { type SignupInput, useSignup } from '@/hooks/useSignup'
 
 export default function SignupPage() {
-  const { mutateAsync, isPending, error } = useSignup()
+  const { mutate, isPending, error } = useSignup()
   const { goToNext } = useNext()
   const { loginPath } = useAuthLinks()
   const fieldErrors =
     error instanceof ApiError && error.status === 422 ? error.fieldErrors : undefined
 
-  const handleSubmit = async (formValues: SignupInput) => {
-    try {
-      await mutateAsync(formValues)
-      goToNext()
-    } catch (submitError) {
-      if (submitError instanceof ApiError && submitError.status === 422) return
-      toast.add({ type: 'error', description: authErrorMessage(submitError) })
-    }
-  }
+  const handleSubmit = (formValues: SignupInput) => mutate(formValues, { onSuccess: goToNext })
 
   return (
     <div className="flex flex-col gap-6">

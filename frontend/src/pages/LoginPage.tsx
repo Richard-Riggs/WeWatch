@@ -6,25 +6,16 @@ import { Button } from '@/components/ui/button'
 import { useLogin, type LoginInput } from '@/hooks/useLogin'
 import { useNext } from '@/hooks/useNext'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
-import { toast } from '@/components/ui/toast'
-import { authErrorMessage } from '@/lib/auth'
 import { Spinner } from '@/components/ui/spinner'
 import { Link } from 'react-router'
 import PageHeading from '@/components/layout/PageHeading'
 
 export default function LoginPage() {
-  const { mutateAsync, isPending } = useLogin()
+  const { mutate, isPending } = useLogin()
   const { goToNext } = useNext()
   const { signupPath } = useAuthLinks()
 
-  const handleSubmit = async (values: LoginInput) => {
-    try {
-      await mutateAsync(values)
-      goToNext()
-    } catch (error) {
-      toast.add({ type: 'error', description: authErrorMessage(error) })
-    }
-  }
+  const handleSubmit = (values: LoginInput) => mutate(values, { onSuccess: goToNext })
 
   return (
     <div className="flex flex-col gap-6">

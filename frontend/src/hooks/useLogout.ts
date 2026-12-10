@@ -7,6 +7,7 @@ export function useLogout() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { errorToast: { title: "Couldn't log out" } },
     mutationFn: async () => {
       try {
         await api.delete('/session')
