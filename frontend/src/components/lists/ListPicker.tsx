@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import ListPickerRow from '@/components/lists/ListPickerRow'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMovieLists } from '@/hooks/useMovieLists'
+import type { MovieList } from '@/types/movieList'
 
 type Props = {
   movieId: number
@@ -27,9 +29,17 @@ export default function ListPicker({ movieId }: Props) {
     return <p className="px-4 py-3 text-muted-foreground">No lists yet</p>
   }
 
+  return <ListPickerRows lists={movieLists} movieId={movieId} />
+}
+
+function ListPickerRows({ lists, movieId }: { lists: MovieList[]; movieId: number }) {
+  const [initialOrder] = useState(() => lists.map((list) => list.id))
+  const position = (id: number) => initialOrder.indexOf(id)
+  const sortedLists = lists.toSorted((a, b) => position(a.id) - position(b.id))
+
   return (
     <div className="flex flex-col p-1.5">
-      {movieLists.map((list) => (
+      {sortedLists.map((list) => (
         <ListPickerRow key={list.id} list={list} movieId={movieId} />
       ))}
     </div>
