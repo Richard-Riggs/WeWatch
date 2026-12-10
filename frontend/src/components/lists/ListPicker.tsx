@@ -1,27 +1,21 @@
-import { useState } from 'react'
 import ListPickerRow from '@/components/lists/ListPickerRow'
+import { useMovieLists } from '@/hooks/useMovieLists'
 
-const FAKE_LISTS = [
-  { id: 1, name: 'Friday night', movieCount: 7 },
-  { id: 2, name: 'Date night ideas with a very long name', movieCount: 12 },
-  { id: 3, name: 'Horror marathon', movieCount: 20 },
-]
+type Props = {
+  movieId: number
+}
 
-export default function ListPicker() {
-  const [checkedIds, setCheckedIds] = useState<number[]>([])
+export default function ListPicker({ movieId }: Props) {
+  const { movieLists } = useMovieLists()
 
-  const toggle = (id: number, checked: boolean) =>
-    setCheckedIds((ids) => (checked ? [...ids, id] : ids.filter((i) => i !== id)))
+  if (movieLists?.length === 0) {
+    return <p className="px-4 py-3 text-muted-foreground">No lists yet</p>
+  }
 
   return (
     <div className="flex flex-col p-1.5">
-      {FAKE_LISTS.map((list) => (
-        <ListPickerRow
-          key={list.id}
-          list={list}
-          checked={checkedIds.includes(list.id)}
-          onCheckedChange={(checked) => toggle(list.id, checked)}
-        />
+      {movieLists?.map((list) => (
+        <ListPickerRow key={list.id} list={list} movieId={movieId} />
       ))}
     </div>
   )
