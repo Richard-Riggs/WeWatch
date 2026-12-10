@@ -1,8 +1,11 @@
 import { Bookmark } from 'lucide-react'
 import { cn } from 'cn'
+import { useNavigate } from 'react-router'
 import type { Movie } from '@/types/movie'
 import ListPicker from '@/components/lists/ListPicker'
+import { useAuthLinks } from '@/hooks/useAuthLinks'
 import { useIsMovieSaved } from '@/hooks/useIsMovieSaved'
+import { useSession } from '@/hooks/useSession'
 import {
   Popover,
   PopoverContent,
@@ -21,9 +24,19 @@ export default function AddToListButton({ movie, className }: Props) {
   const year = movie.releaseDate.split('-')[0]
   const heading = year ? `${movie.title} (${year})` : movie.title
   const isSaved = useIsMovieSaved(movie.id)
+  const { isAuthenticated } = useSession()
+  const { loginPath } = useAuthLinks()
+  const navigate = useNavigate()
 
   return (
-    <Popover>
+    <Popover
+      onOpenChange={(open, eventDetails) => {
+        if (open && !isAuthenticated) {
+          eventDetails.cancel()
+          navigate(loginPath)
+        }
+      }}
+    >
       <PopoverTrigger
         render={
           <button
