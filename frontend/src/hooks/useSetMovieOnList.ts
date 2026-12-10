@@ -1,5 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
+import { useAuthLinks } from '@/hooks/useAuthLinks'
 import { api } from '@/lib/api'
+import { ApiError } from '@/lib/apiError'
 import { movieListsQuery } from '@/queries/movieListsQuery'
 import type { MovieList } from '@/types/movieList'
 
@@ -10,6 +13,8 @@ const mutationKey = ['movieLists', 'setMovie']
 
 export function useSetMovieOnList(list: MovieList) {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const { loginPath } = useAuthLinks()
 
   const applyToCache = (movieId: number, isOnList: boolean) =>
     queryClient.setQueryData(
@@ -31,7 +36,10 @@ export function useSetMovieOnList(list: MovieList) {
       await queryClient.cancelQueries({ queryKey })
       applyToCache(movieId, isOnList)
     },
-    onError: (_error, { movieId, isOnList }) => applyToCache(movieId, !isOnList),
+    onError: (error, { movieId, isOnList }) => {
+      applyToCache(movieId, !isOnList)
+      if (error instanceof ApiError && error.status === 401) navigate(loginPath)
+    },
     onSettled: () => {
       // Only refetch the movie list data after the last queued mutation is finished.
       // So if someone is rapidly checking/unchecking the movie, we only refetch once.

@@ -12,7 +12,7 @@ export function useLogin() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    meta: { errorToast: true },
+    meta: { errorToast: true, ignoreUnauthorized: true },
     mutationFn: (input: LoginInput) => api.post<{ user: User }>('/session', input),
     onSuccess: ({ user }) => setSessionUser(queryClient, user),
   })

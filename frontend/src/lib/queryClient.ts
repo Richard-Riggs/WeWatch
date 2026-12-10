@@ -1,11 +1,16 @@
-import { MutationCache, QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { toast } from '@/components/ui/toast'
 import { ApiError, getErrorMessage } from '@/lib/apiError'
+import { setSessionUser } from '@/lib/auth'
 
 declare module '@tanstack/react-query' {
   interface Register {
+    queryMeta: {
+      ignoreUnauthorized?: boolean
+    }
     mutationMeta: {
+      ignoreUnauthorized?: boolean
       errorToast?:
         | boolean
         | {
@@ -17,9 +22,20 @@ declare module '@tanstack/react-query' {
   }
 }
 
+function handleUnauthorized(error: Error, meta?: { ignoreUnauthorized?: boolean }) {
+  if (error instanceof ApiError && error.status === 401 && !meta?.ignoreUnauthorized) {
+    setSessionUser(queryClient, null)
+  }
+}
+
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => handleUnauthorized(error, query.meta),
+  }),
   mutationCache: new MutationCache({
     onError: (error, _variables, _context, mutation) => {
+      handleUnauthorized(error, mutation.meta)
+
       const errorToast = mutation.meta?.errorToast
       if (!errorToast) return
 
