@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { ApiError } from '@/lib/api'
+import { ApiError } from '@/lib/apiError'
 import { sessionQuery } from '@/queries/sessionQuery'
 import type { User } from '@/types/user'
 

@@ -10,7 +10,7 @@ type Props = {
 
 export default function ListPickerRow({ list, movieId }: Props) {
   const checked = list.movieIds.includes(movieId)
-  const { mutate } = useSetMovieOnList(list.id)
+  const { mutate } = useSetMovieOnList(list)
 
   return (
     <Label className="h-10 gap-3 rounded-md px-2.5 font-normal hover:bg-accent">

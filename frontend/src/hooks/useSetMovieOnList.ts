@@ -8,24 +8,25 @@ type Variables = { movieId: number; isOnList: boolean }
 const { queryKey } = movieListsQuery
 const mutationKey = ['movieLists', 'setMovie']
 
-export function useSetMovieOnList(listId: number) {
+export function useSetMovieOnList(list: MovieList) {
   const queryClient = useQueryClient()
 
   const applyToCache = (movieId: number, isOnList: boolean) =>
     queryClient.setQueryData(
       queryKey,
-      (lists) => lists && setMovieOnList(lists, listId, movieId, isOnList)
+      (lists) => lists && setMovieOnList(lists, list.id, movieId, isOnList)
     )
 
   // Optimistic update: we assume it's going to be successful and immediately update the
   // cache without waiting on response/refetch. If there's an error we revert cache
   return useMutation({
     mutationKey,
-    scope: { id: `movie-list-${listId}` },
+    scope: { id: `movie-list-${list.id}` },
+    meta: { errorToast: { title: `Couldn't update ${list.name}` } },
     mutationFn: ({ movieId, isOnList }: Variables) =>
       isOnList
-        ? api.post(`/lists/${listId}/items`, { tmdbId: movieId })
-        : api.delete(`/lists/${listId}/items/${movieId}`),
+        ? api.post(`/lists/${list.id}/items`, { tmdbId: movieId })
+        : api.delete(`/lists/${list.id}/items/${movieId}`),
     onMutate: async ({ movieId, isOnList }) => {
       await queryClient.cancelQueries({ queryKey })
       applyToCache(movieId, isOnList)
