@@ -17,7 +17,7 @@ export default function ListPickerRow({ list, movieId }: Props) {
   return (
     <Label
       className={cn(
-        'h-10 gap-3 rounded-md px-2.5 font-normal',
+        'h-12 shrink-0 gap-3 rounded-md px-2.5 font-normal md:h-10',
         isFull ? 'text-muted-foreground' : 'hover:bg-accent'
       )}
     >

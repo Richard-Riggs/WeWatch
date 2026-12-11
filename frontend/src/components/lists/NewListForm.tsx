@@ -1,4 +1,6 @@
 import { Form } from '@base-ui/react'
+import { cn } from 'cn'
+import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -8,13 +10,24 @@ import { ApiError } from '@/lib/apiError'
 
 type Props = {
   movieId: number
-  submitLabel: string
-  onCreated: () => void
+  label?: string
+  className?: string
+  onCreated?: () => void
   onCancel?: () => void
 }
 
-export default function NewListForm({ movieId, submitLabel, onCreated, onCancel }: Props) {
+export default function NewListForm({
+  movieId,
+  label = 'List name',
+  className,
+  onCreated,
+  onCancel,
+}: Props) {
   const { mutate, isPending, error } = useCreateMovieList(movieId)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // autoFocus makes iOS Safari scroll the page behind the sheet
+  useEffect(() => inputRef.current?.focus({ preventScroll: true }), [])
   const fieldErrors =
     error instanceof ApiError && error.status === 422 ? error.fieldErrors : undefined
 
@@ -24,13 +37,13 @@ export default function NewListForm({ movieId, submitLabel, onCreated, onCancel 
     <Form
       onFormSubmit={handleSubmit}
       errors={fieldErrors}
-      className="flex flex-col gap-2.5 border-t px-4 pt-3 pb-4"
+      className={cn('flex flex-col gap-3 px-4 pt-3 pb-4', className)}
     >
       <Field>
-        <FieldLabel>List name</FieldLabel>
+        <FieldLabel>{label}</FieldLabel>
         <Input
           required
-          autoFocus
+          ref={inputRef}
           name="name"
           maxLength={60}
           placeholder="Friday night"
@@ -47,7 +60,7 @@ export default function NewListForm({ movieId, submitLabel, onCreated, onCancel 
         )}
         <Button type="submit" className="h-9 flex-1" disabled={isPending}>
           {isPending && <Spinner data-icon="inline-start" />}
-          {submitLabel}
+          Create list
         </Button>
       </div>
     </Form>

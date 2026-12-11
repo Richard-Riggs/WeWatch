@@ -29,7 +29,7 @@ export default function ListPicker({ movieId }: Props) {
   }
 
   if (movieLists.length === 0) {
-    return <p className="px-4 py-3 text-muted-foreground">No lists yet</p>
+    return <NewListForm movieId={movieId} label="Start your first list" />
   }
 
   return (
@@ -38,7 +38,7 @@ export default function ListPicker({ movieId }: Props) {
       {isCreating ? (
         <NewListForm
           movieId={movieId}
-          submitLabel="Create"
+          className="border-t"
           onCreated={() => setIsCreating(false)}
           onCancel={() => setIsCreating(false)}
         />
@@ -46,7 +46,7 @@ export default function ListPicker({ movieId }: Props) {
         <div className="border-t p-1.5">
           <Button
             variant="ghost"
-            className="h-10 w-full justify-start gap-3 px-2.5"
+            className="h-12 w-full justify-start gap-3 px-2.5 md:h-10"
             onClick={() => setIsCreating(true)}
           >
             <Plus className="size-5" aria-hidden />
@@ -64,7 +64,7 @@ function ListPickerRows({ lists, movieId }: { lists: MovieList[]; movieId: numbe
   const sortedLists = lists.toSorted((a, b) => position(a.id) - position(b.id))
 
   return (
-    <div className="flex flex-col p-1.5">
+    <div className="flex min-h-0 flex-col overflow-y-auto p-1.5">
       {sortedLists.map((list) => (
         <ListPickerRow key={list.id} list={list} movieId={movieId} />
       ))}
@@ -76,7 +76,7 @@ function ListPickerSkeleton() {
   return (
     <div className="flex flex-col p-1.5" aria-busy="true">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex h-10 items-center gap-3 px-2.5">
+        <div key={i} className="flex h-12 items-center gap-3 px-2.5 md:h-10">
           <Skeleton className="size-5 rounded-[5px]" />
           <Skeleton className="h-4 flex-1" />
         </div>
