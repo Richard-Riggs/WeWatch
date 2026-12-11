@@ -2,6 +2,7 @@ export type MovieList = {
   id: number
   name: string
   updatedAt: string
+  lastAddedAt: string | null // null when the list is empty
   movieCount: number
   movieIds: number[]
   posterPaths: string[]

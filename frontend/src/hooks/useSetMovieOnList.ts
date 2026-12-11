@@ -18,13 +18,17 @@ export function useSetMovieOnList(list: MovieList) {
   return useMutation(setMovieOnListOptions(queryClient, list))
 }
 
-// For a list created after render, which no row's useMutation can be scoped to yet
-export function addMovieToList(queryClient: QueryClient, list: MovieList, movieId: number) {
-  queryClient
-    .getMutationCache()
-    .build(queryClient, setMovieOnListOptions(queryClient, list))
-    .execute({ movieId, isOnList: true })
-    .catch(() => {})
+// For adding movie without useMutation
+export async function addMovieToList(queryClient: QueryClient, list: MovieList, movieId: number) {
+  try {
+    await queryClient
+      .getMutationCache()
+      .build(queryClient, setMovieOnListOptions(queryClient, list))
+      .execute({ movieId, isOnList: true })
+    return true
+  } catch {
+    return false // the mutation cache has already shown the error toast
+  }
 }
 
 function setMovieOnListOptions(queryClient: QueryClient, list: MovieList) {
