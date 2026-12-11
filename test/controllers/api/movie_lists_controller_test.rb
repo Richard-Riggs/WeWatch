@@ -27,6 +27,17 @@ class Api::MovieListsControllerTest < ActionDispatch::IntegrationTest
     assert_equal([ movies(:dune).poster_path ], lists.first["poster_paths"])
   end
 
+  test "index returns when a movie was last added to the list" do
+    movie_list_items(:one).update!(created_at: 2.days.ago)
+    arrival = Movie.create!(tmdb_id: 329865, details: { title: "Arrival" })
+    newest = @list.movie_list_items.create!(movie: arrival)
+
+    get api_movie_lists_path, as: :json
+
+    list = response.parsed_body["movie_lists"].first
+    assert_equal(newest.created_at.as_json, list["last_added_at"])
+  end
+
   test "show returns the list with its movies" do
     get api_movie_list_path(@list), as: :json
 
@@ -52,6 +63,7 @@ class Api::MovieListsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
     assert_equal("Date night", response.parsed_body.dig("movie_list", "name"))
     assert_equal([], response.parsed_body.dig("movie_list", "movie_ids"))
+    assert_nil(response.parsed_body.dig("movie_list", "last_added_at"))
   end
 
   test "create with a blank name returns field errors" do

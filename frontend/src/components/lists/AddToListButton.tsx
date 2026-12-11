@@ -1,12 +1,18 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { Bookmark } from 'lucide-react'
 import { cn } from 'cn'
+import { maxBy } from 'es-toolkit'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Movie } from '@/types/movie'
+import { MAX_MOVIES_PER_LIST, type MovieList } from '@/types/movieList'
 import ListPicker from '@/components/lists/ListPicker'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useIsMovieSaved } from '@/hooks/useIsMovieSaved'
 import { useSession } from '@/hooks/useSession'
+import { addMovieToList } from '@/hooks/useSetMovieOnList'
+import { movieListsQuery } from '@/queries/movieListsQuery'
 import {
   Drawer,
   DrawerContent,
@@ -24,6 +30,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { toast } from '@/components/ui/toast'
 
 type Props = {
   movie: Movie
@@ -38,12 +45,40 @@ export default function AddToListButton({ movie, className }: Props) {
   const { loginPath } = useAuthLinks()
   const navigate = useNavigate()
   const isDesktop = useBreakpoint('md')
+  const queryClient = useQueryClient()
+  const [isOpen, setIsOpen] = useState(false)
 
-  const handleOpenChange = (open: boolean, eventDetails: { cancel: () => void }) => {
-    if (open && !isAuthenticated) {
-      eventDetails.cancel()
-      navigate(loginPath)
+  const quickAdd = async (list: MovieList) => {
+    if (await addMovieToList(queryClient, list, movie.id)) {
+      toast.add({
+        id: 'quick-add',
+        type: 'success',
+        title: `Added to ${list.name}`,
+        actionProps: {
+          children: 'Change',
+          onClick: () => {
+            toast.close('quick-add')
+            setIsOpen(true)
+          },
+        },
+      })
     }
+  }
+
+  const handleOpenChange = (open: boolean) => {
+    if (open && !isAuthenticated) {
+      navigate(loginPath)
+      return
+    }
+
+    const list =
+      open && !isSaved && findQuickAddList(queryClient.getQueryData(movieListsQuery.queryKey))
+    if (list) {
+      quickAdd(list)
+      return
+    }
+
+    setIsOpen(open)
   }
 
   const trigger = (
@@ -64,7 +99,7 @@ export default function AddToListButton({ movie, className }: Props) {
 
   if (isDesktop) {
     return (
-      <Popover onOpenChange={handleOpenChange}>
+      <Popover open={isOpen} onOpenChange={handleOpenChange}>
         <PopoverTrigger render={trigger} aria-label={triggerLabel}>
           {icon}
         </PopoverTrigger>
@@ -80,12 +115,12 @@ export default function AddToListButton({ movie, className }: Props) {
   }
 
   return (
-    <Drawer showSwipeHandle onOpenChange={handleOpenChange}>
+    <Drawer showSwipeHandle open={isOpen} onOpenChange={handleOpenChange}>
       <DrawerTrigger render={trigger} aria-label={triggerLabel}>
         {icon}
       </DrawerTrigger>
       <DrawerVirtualKeyboardProvider>
-        <DrawerContent className="[--bleed:100dvh]">
+        <DrawerContent className="[--bleed:100dvh] [--drawer-content-height:auto]">
           <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
             <DrawerTitle className="text-lg font-semibold">Add to list</DrawerTitle>
             <DrawerDescription>{heading}</DrawerDescription>
@@ -97,4 +132,10 @@ export default function AddToListButton({ movie, className }: Props) {
       </DrawerVirtualKeyboardProvider>
     </Drawer>
   )
+}
+
+// The list last added to, unless it's full
+function findQuickAddList(lists: MovieList[] = []) {
+  const list = maxBy(lists, (l) => (l.lastAddedAt ? Date.parse(l.lastAddedAt) : 0))
+  return list && list.movieCount < MAX_MOVIES_PER_LIST ? list : undefined
 }

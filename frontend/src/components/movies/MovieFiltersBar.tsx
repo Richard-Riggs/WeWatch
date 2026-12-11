@@ -85,7 +85,7 @@ export default function MovieFiltersBar() {
   }
 
   return (
-    <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:-mx-3 xl:rounded-b-xl xl:border-t-0 xl:px-3">
+    <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-background/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:-mx-3 xl:rounded-b-xl xl:border-t-0 xl:px-3">
       <div className="flex items-center gap-2">
         <div
           className={cn(
@@ -157,7 +157,7 @@ export default function MovieFiltersBar() {
           onPressedChange={toggleIsSearch}
         >
           {isSearch ? <SearchX className="size-5" /> : <Search className="size-5" />}
-          <span className="max-md:sr-only">Search</span>
+          <span className="max-md:sr-only">{isSearch ? 'Cancel' : 'Search'}</span>
         </Toggle>
       </div>
     </div>
