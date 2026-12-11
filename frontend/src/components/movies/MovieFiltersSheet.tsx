@@ -3,6 +3,14 @@ import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { isMovieSort, type MovieFilters, type MovieSort } from '@/queries/moviesQuery'
 import { Button } from '@/components/ui/button'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer'
 import { FieldLegend, FieldSet } from '@/components/ui/field'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -49,51 +57,70 @@ export default function MovieFiltersSheet({ trigger }: Props) {
     setOpen(false)
   }
 
-  return (
+  const fields = (
     <>
+      <FieldSet>
+        <FieldLegend>Sort by</FieldLegend>
+        <RadioGroup value={draft.sort ?? 'popularity'} onValueChange={handleSortChange}>
+          {sortOptions.map(({ value, label }) => (
+            <Label key={value} className="gap-3 py-1 text-sm font-normal">
+              <RadioGroupItem value={value} className="size-5" />
+              {label}
+            </Label>
+          ))}
+        </RadioGroup>
+      </FieldSet>
+
+      <FieldSet>
+        <FieldLegend>Genre</FieldLegend>
+        <GenreToggleGroup
+          value={draft.genreIds ?? []}
+          onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
+          className="flex-wrap"
+        />
+      </FieldSet>
+    </>
+  )
+  const actions = (
+    <>
+      <Button variant="outline" size="lg" className="flex-1" onClick={() => setDraft({})}>
+        Reset
+      </Button>
+      <Button size="lg" className="flex-1" onClick={applyFilters}>
+        Show results
+      </Button>
+    </>
+  )
+
+  if (isDesktop) {
+    return (
       <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetTrigger render={trigger} />
-        <SheetContent
-          side={isDesktop ? 'right' : 'bottom'}
-          className="duration-300 data-ending-style:opacity-100 data-starting-style:opacity-100 data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:rounded-t-xl data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full"
-        >
+        <SheetContent className="duration-300 data-ending-style:opacity-100 data-starting-style:opacity-100 data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full">
           <SheetHeader className="border-b">
             <SheetTitle className="text-xl font-semibold">Discover Filters</SheetTitle>
           </SheetHeader>
-
-          <div className="flex flex-col gap-6 overflow-y-auto px-4">
-            <FieldSet>
-              <FieldLegend>Sort by</FieldLegend>
-              <RadioGroup value={draft.sort ?? 'popularity'} onValueChange={handleSortChange}>
-                {sortOptions.map(({ value, label }) => (
-                  <Label key={value} className="gap-3 py-1 text-sm font-normal">
-                    <RadioGroupItem value={value} className="size-5" />
-                    {label}
-                  </Label>
-                ))}
-              </RadioGroup>
-            </FieldSet>
-
-            <FieldSet>
-              <FieldLegend>Genre</FieldLegend>
-              <GenreToggleGroup
-                value={draft.genreIds ?? []}
-                onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
-                className="flex-wrap"
-              />
-            </FieldSet>
-          </div>
-
+          <div className="flex flex-col gap-6 overflow-y-auto px-4">{fields}</div>
           <SheetFooter className="flex-row pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
-            <Button variant="outline" size="lg" className="flex-1" onClick={() => setDraft({})}>
-              Reset
-            </Button>
-            <Button size="lg" className="flex-1" onClick={applyFilters}>
-              Show results
-            </Button>
+            {actions}
           </SheetFooter>
         </SheetContent>
       </Sheet>
-    </>
+    )
+  }
+
+  return (
+    <Drawer showSwipeHandle open={open} onOpenChange={handleOpenChange}>
+      <DrawerTrigger render={trigger} />
+      <DrawerContent className="[--bleed:100dvh]">
+        <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerTitle className="text-lg font-semibold">Discover Filters</DrawerTitle>
+        </DrawerHeader>
+        <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-4">{fields}</div>
+        <DrawerFooter className="flex-row pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
+          {actions}
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   )
 }

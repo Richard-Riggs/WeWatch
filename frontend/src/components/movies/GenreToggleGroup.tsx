@@ -24,7 +24,6 @@ export default function GenreToggleGroup({ value, onValueChange, className }: Pr
   return (
     <ToggleGroup
       variant="outline"
-      size="sm"
       aria-label="Genres"
       value={selected}
       onValueChange={handleValueChange}

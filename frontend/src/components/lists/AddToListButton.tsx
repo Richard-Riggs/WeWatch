@@ -1,16 +1,14 @@
-import { Bookmark, X } from 'lucide-react'
+import { Bookmark } from 'lucide-react'
 import { cn } from 'cn'
 import { useNavigate } from 'react-router'
 import type { Movie } from '@/types/movie'
 import ListPicker from '@/components/lists/ListPicker'
-import { Button } from '@/components/ui/button'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useIsMovieSaved } from '@/hooks/useIsMovieSaved'
 import { useSession } from '@/hooks/useSession'
 import {
   Drawer,
-  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
@@ -88,15 +86,9 @@ export default function AddToListButton({ movie, className }: Props) {
       </DrawerTrigger>
       <DrawerVirtualKeyboardProvider>
         <DrawerContent className="[--bleed:100dvh]">
-          <DrawerHeader className="relative border-b pr-14 pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle className="font-semibold">Add to list</DrawerTitle>
+          <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
+            <DrawerTitle className="text-lg font-semibold">Add to list</DrawerTitle>
             <DrawerDescription>{heading}</DrawerDescription>
-            <DrawerClose
-              render={<Button variant="ghost" size="icon-sm" className="absolute top-3 right-3" />}
-            >
-              <X aria-hidden />
-              <span className="sr-only">Close</span>
-            </DrawerClose>
           </DrawerHeader>
           <div className="flex min-h-0 flex-col pb-[max(env(safe-area-inset-bottom),var(--drawer-keyboard-inset,0px))] transition-[padding-bottom] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)]">
             <ListPicker movieId={movie.id} />

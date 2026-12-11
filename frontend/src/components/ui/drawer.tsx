@@ -147,6 +147,8 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
             )}
           >
             {children}
+            {/* Screen readers can't swipe or tap the overlay to close */}
+            <DrawerPrimitive.Close className="sr-only">Close</DrawerPrimitive.Close>
           </DrawerPrimitive.Content>
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>

@@ -17,6 +17,9 @@ import type { MovieFilters } from '@/queries/moviesQuery'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
 
+const barButtonClassName =
+  'h-10 outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-10 max-md:px-0 md:pl-2'
+
 export default function MovieFiltersBar() {
   const { filters, setFilters } = useMovieFilters()
 
@@ -102,11 +105,7 @@ export default function MovieFiltersBar() {
 
             <MovieFiltersSheet
               trigger={
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-9 max-md:px-0 md:pl-2"
-                >
+                <Button variant="secondary" size="lg" className={barButtonClassName}>
                   <SlidersHorizontal className="size-5" />
                   <span className="sr-only md:not-sr-only">Filters</span>
                 </Button>
@@ -121,7 +120,7 @@ export default function MovieFiltersBar() {
             inert={!isSearch}
           >
             <Form onFormSubmit={handleSearchSubmit}>
-              <InputGroup className="h-9">
+              <InputGroup className="h-10">
                 <InputGroupInput
                   ref={searchInputCallbackRef}
                   value={searchVal}
@@ -152,7 +151,7 @@ export default function MovieFiltersBar() {
           ref={searchToggleRef}
           variant="secondary"
           size="lg"
-          className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:px-0 md:pl-2"
+          className={barButtonClassName}
           pressed={isSearch}
           onPressedChange={toggleIsSearch}
         >
