@@ -24,7 +24,7 @@ export default function SignupPage() {
     <div className="flex flex-col gap-6">
       <PageHeading
         title="Join WeWatch"
-        description="Sign up and settle movie night together"
+        description="Movie night starts here"
         className="mt-[6vh] md:mt-[12vh]"
       />
       <Form onFormSubmit={handleSubmit} errors={fieldErrors}>

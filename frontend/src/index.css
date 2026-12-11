@@ -138,6 +138,18 @@
   }
 }
 
+/* Page transitions: see AppLayout. The app bar and bottom nav are named to stay above the fade. */
+::view-transition-group(*) {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /*
   THEME VARIABLES
   See https://tailwindcss.com/docs/theme#theme-variable-namespaces
