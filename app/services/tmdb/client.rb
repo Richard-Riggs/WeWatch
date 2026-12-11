@@ -46,8 +46,6 @@ module Tmdb
           { sort_by: "vote_average.desc", "vote_count.gte": 300 }
         when "release_date"
           { sort_by: "primary_release_date.desc", "primary_release_date.lte": Date.current.iso8601, "vote_count.gte": 50 }
-        when "title"
-          { sort_by: "title.asc", "vote_count.gte": 300 }
         else
           { sort_by: "popularity.desc" }
         end

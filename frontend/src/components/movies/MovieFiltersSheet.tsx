@@ -28,7 +28,6 @@ const sortOptions: { value: MovieSort; label: string }[] = [
   { value: 'popularity', label: 'Most popular' },
   { value: 'rating', label: 'Highest rated' },
   { value: 'release_date', label: 'Newest' },
-  { value: 'title', label: 'Title (A–Z)' },
 ]
 
 type Props = {

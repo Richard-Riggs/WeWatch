@@ -8,7 +8,6 @@ const sortPrefixes: Record<MovieSort, string> = {
   popularity: 'Popular',
   rating: 'Top Rated',
   release_date: 'Newest',
-  title: 'A–Z',
 }
 const genreListFormat = new Intl.ListFormat('en', { type: 'disjunction' })
 
