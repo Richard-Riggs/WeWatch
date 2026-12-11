@@ -14,6 +14,7 @@ import { cn } from 'cn'
 import { Form } from '@base-ui/react'
 import { blurActiveElement, dismissKeyboardOnSwipe, preventFocusScrollOnTouch } from '@/lib/dom'
 import type { MovieFilters } from '@/queries/moviesQuery'
+import GenreScroller from '@/components/movies/GenreScroller'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
 
@@ -99,9 +100,9 @@ export default function MovieFiltersBar() {
             )}
             inert={isSearch}
           >
-            <div className="-m-1 min-w-0 flex-1 scroll-fade-x [scrollbar-width:none] overflow-x-auto p-1">
+            <GenreScroller>
               <GenreToggleGroup value={filters.genreIds ?? []} onValueChange={handleGenresChange} />
-            </div>
+            </GenreScroller>
 
             <MovieFiltersSheet
               trigger={
