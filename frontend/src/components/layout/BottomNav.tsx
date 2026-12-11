@@ -7,7 +7,7 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="fixed bottom-0 z-40 w-full border-t bg-background pb-safe md:hidden"
+      className="fixed bottom-0 z-40 w-full border-t bg-background pb-safe [view-transition-name:bottom-nav] md:hidden"
       aria-label="Main"
     >
       <ul className="flex h-bottom-nav">

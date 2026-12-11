@@ -18,7 +18,12 @@ class Api::MovieListItemsController < ApplicationController
   end
 
   def destroy
-    @movie_list.movie_list_items.find(params[:id]).destroy!
+    @movie_list
+      .movie_list_items
+      .joins(:movie)
+      .find_by(movies: { tmdb_id: params[:tmdb_id] })
+      &.destroy!
+
     head :no_content
   end
 

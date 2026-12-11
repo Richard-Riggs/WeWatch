@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { api, ApiError } from '@/lib/api'
-import { sessionQuery } from '@/queries/sessionQuery'
+import { api } from '@/lib/api'
+import { ApiError } from '@/lib/apiError'
+import { setSessionUser } from '@/lib/auth'
 
 export function useLogout() {
   const queryClient = useQueryClient()
-  const clearSession = () => queryClient.setQueryData(sessionQuery.queryKey, null)
 
   return useMutation({
+    meta: { errorToast: { title: "Couldn't log out" } },
     mutationFn: async () => {
       try {
         await api.delete('/session')
@@ -14,6 +15,6 @@ export function useLogout() {
         if (!(error instanceof ApiError && error.status === 401)) throw error
       }
     },
-    onSuccess: clearSession,
+    onSuccess: () => setSessionUser(queryClient, null),
   })
 }

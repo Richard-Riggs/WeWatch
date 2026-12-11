@@ -23,6 +23,7 @@ class Api::MovieListsControllerTest < ActionDispatch::IntegrationTest
     lists = response.parsed_body["movie_lists"]
     assert_equal([ "Friday night" ], lists.pluck("name"))
     assert_equal(1, lists.first["movie_count"])
+    assert_equal([ movies(:dune).tmdb_id ], lists.first["movie_ids"])
     assert_equal([ movies(:dune).poster_path ], lists.first["poster_paths"])
   end
 
@@ -50,6 +51,7 @@ class Api::MovieListsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :created
     assert_equal("Date night", response.parsed_body.dig("movie_list", "name"))
+    assert_equal([], response.parsed_body.dig("movie_list", "movie_ids"))
   end
 
   test "create with a blank name returns field errors" do

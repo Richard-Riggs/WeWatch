@@ -14,8 +14,12 @@ import { cn } from 'cn'
 import { Form } from '@base-ui/react'
 import { blurActiveElement, dismissKeyboardOnSwipe, preventFocusScrollOnTouch } from '@/lib/dom'
 import type { MovieFilters } from '@/queries/moviesQuery'
+import GenreScroller from '@/components/movies/GenreScroller'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
+
+const barButtonClassName =
+  'h-10 outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-10 max-md:px-0 md:pl-2'
 
 export default function MovieFiltersBar() {
   const { filters, setFilters } = useMovieFilters()
@@ -81,7 +85,7 @@ export default function MovieFiltersBar() {
   }
 
   return (
-    <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:rounded-b-xl xl:border xl:border-t-0">
+    <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-card/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:-mx-3 xl:rounded-b-xl xl:border-t-0 xl:px-3">
       <div className="flex items-center gap-2">
         <div
           className={cn(
@@ -96,17 +100,13 @@ export default function MovieFiltersBar() {
             )}
             inert={isSearch}
           >
-            <div className="-m-1 min-w-0 flex-1 scroll-fade-x [scrollbar-width:none] overflow-x-auto p-1">
+            <GenreScroller>
               <GenreToggleGroup value={filters.genreIds ?? []} onValueChange={handleGenresChange} />
-            </div>
+            </GenreScroller>
 
             <MovieFiltersSheet
               trigger={
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-9 max-md:px-0 md:pl-2"
-                >
+                <Button variant="secondary" size="lg" className={barButtonClassName}>
                   <SlidersHorizontal className="size-5" />
                   <span className="sr-only md:not-sr-only">Filters</span>
                 </Button>
@@ -121,7 +121,7 @@ export default function MovieFiltersBar() {
             inert={!isSearch}
           >
             <Form onFormSubmit={handleSearchSubmit}>
-              <InputGroup className="h-9">
+              <InputGroup className="h-10">
                 <InputGroupInput
                   ref={searchInputCallbackRef}
                   value={searchVal}
@@ -152,7 +152,7 @@ export default function MovieFiltersBar() {
           ref={searchToggleRef}
           variant="secondary"
           size="lg"
-          className="outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:px-0 md:pl-2"
+          className={barButtonClassName}
           pressed={isSearch}
           onPressedChange={toggleIsSearch}
         >

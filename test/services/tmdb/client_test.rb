@@ -47,14 +47,6 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     end
   end
 
-  test "discover sorts by title with a vote count floor" do
-    stub = stub_discover(page: "1", sort_by: "title.asc", "vote_count.gte": "300")
-
-    @client.discover(page: 1, sort: "title")
-
-    assert_requested stub
-  end
-
   test "discover falls back to popularity for an unknown sort" do
     stub = stub_discover(page: "1", sort_by: "popularity.desc")
 

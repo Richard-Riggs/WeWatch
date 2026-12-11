@@ -1,4 +1,5 @@
 import type { Movie } from '@/types/movie'
+import AddToListButton from '@/components/lists/AddToListButton'
 import MoviePoster from '@/components/movies/MoviePoster'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -9,7 +10,10 @@ type Props = {
 export default function MovieCard({ movie }: Props) {
   return (
     <div>
-      <MoviePoster posterPath={movie.posterPath} />
+      <div className="relative">
+        <MoviePoster posterPath={movie.posterPath} />
+        <AddToListButton movie={movie} className="absolute top-0 right-0" />
+      </div>
       <div className="mt-2 truncate text-sm">{movie.title}</div>
       <div className="text-xs text-muted-foreground">{movie.releaseDate.split('-')[0]}</div>
     </div>

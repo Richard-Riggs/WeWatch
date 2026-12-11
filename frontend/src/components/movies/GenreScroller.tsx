@@ -1,0 +1,62 @@
+import { useRef } from 'react'
+import { ScrollArea } from '@base-ui/react/scroll-area'
+import { cn } from 'cn'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+
+type Props = {
+  children: React.ReactNode
+}
+
+export default function GenreScroller({ children }: Props) {
+  const viewportRef = useRef<HTMLDivElement>(null)
+
+  const scroll = (direction: -1 | 1) => {
+    const viewport = viewportRef.current
+    viewport?.scrollBy({ left: direction * viewport.clientWidth * 0.8 })
+  }
+
+  return (
+    <ScrollArea.Root className="group/scroller relative -m-1 min-w-0 flex-1">
+      {/* Masking the viewport itself makes iOS Safari drop the chips during view transitions */}
+      <div className="scroll-fade-x transition-[--scroll-fade-s,--scroll-fade-e] duration-200 [--fade:--spacing(10)] group-data-overflow-x-end/scroller:[--scroll-fade-e:var(--fade)] group-data-overflow-x-start/scroller:[--scroll-fade-s:var(--fade)] pointer-fine:[--fade:--spacing(18)]">
+        <ScrollArea.Viewport
+          ref={viewportRef}
+          tabIndex={-1}
+          className="p-1 motion-safe:scroll-smooth"
+        >
+          <ScrollArea.Content>{children}</ScrollArea.Content>
+        </ScrollArea.Viewport>
+      </div>
+      <ScrollButton
+        className="left-1 group-data-overflow-x-start/scroller:visible group-data-overflow-x-start/scroller:scale-100 group-data-overflow-x-start/scroller:opacity-100"
+        onClick={() => scroll(-1)}
+      >
+        <ChevronLeft />
+      </ScrollButton>
+      <ScrollButton
+        className="right-1 group-data-overflow-x-end/scroller:visible group-data-overflow-x-end/scroller:scale-100 group-data-overflow-x-end/scroller:opacity-100"
+        onClick={() => scroll(1)}
+      >
+        <ChevronRight />
+      </ScrollButton>
+    </ScrollArea.Root>
+  )
+}
+
+// Mouse only: keyboards and screen readers can already reach every chip.
+function ScrollButton({ className, ...props }: React.ComponentProps<typeof Button>) {
+  return (
+    <Button
+      variant="secondary"
+      size="icon-sm"
+      tabIndex={-1}
+      aria-hidden
+      className={cn(
+        'invisible absolute inset-y-0 my-auto hidden rounded-full opacity-0 shadow-md outline-1 -outline-offset-1 outline-muted-foreground/30 duration-200 outline-solid motion-safe:scale-50 pointer-fine:flex',
+        className
+      )}
+      {...props}
+    />
+  )
+}

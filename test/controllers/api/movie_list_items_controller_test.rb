@@ -64,17 +64,36 @@ class Api::MovieListItemsControllerTest < ActionDispatch::IntegrationTest
 
   test "destroy removes the movie from the list" do
     assert_difference("@list.movie_list_items.count", -1) do
-      delete api_movie_list_item_path(@list, movie_list_items(:one)), as: :json
+      delete api_movie_list_item_path(@list, movies(:dune).tmdb_id), as: :json
     end
 
     assert_response :no_content
+  end
+
+  test "destroy succeeds when the movie isn't on the list" do
+    assert_no_difference("MovieListItem.count") do
+      delete api_movie_list_item_path(@list, 329865), as: :json
+    end
+
+    assert_response :no_content
+  end
+
+  test "destroy leaves the movie on the user's other lists" do
+    other_list = users(:one).movie_lists.create!(name: "Rewatch")
+    other_list.movie_list_items.create!(movie: movies(:dune))
+
+    assert_no_difference("other_list.movie_list_items.count") do
+      delete api_movie_list_item_path(@list, movies(:dune).tmdb_id), as: :json
+    end
+
+    assert_not(@list.movie_list_items.exists?)
   end
 
   test "can't remove from another user's list" do
     sign_in_as(users(:two))
 
     assert_no_difference("MovieListItem.count") do
-      delete api_movie_list_item_path(@list, movie_list_items(:one)), as: :json
+      delete api_movie_list_item_path(@list, movies(:dune).tmdb_id), as: :json
     end
 
     assert_response :not_found

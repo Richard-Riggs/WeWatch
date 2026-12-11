@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import { sessionQuery } from '@/queries/sessionQuery'
+import { setSessionUser } from '@/lib/auth'
 import type { User } from '@/types/user'
 
 export type LoginInput = {
@@ -12,7 +12,8 @@ export function useLogin() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    meta: { errorToast: true, ignoreUnauthorized: true },
     mutationFn: (input: LoginInput) => api.post<{ user: User }>('/session', input),
-    onSuccess: ({ user }) => queryClient.setQueryData(sessionQuery.queryKey, user),
+    onSuccess: ({ user }) => setSessionUser(queryClient, user),
   })
 }

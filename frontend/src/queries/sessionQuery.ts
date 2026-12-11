@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { api, ApiError } from '@/lib/api'
+import { api } from '@/lib/api'
+import { ApiError } from '@/lib/apiError'
 import type { User } from '@/types/user'
 
 export const sessionQuery = queryOptions({

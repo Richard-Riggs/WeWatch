@@ -1,24 +1,6 @@
 import axios from 'axios'
 import { toCamelCaseKeys, toSnakeCaseKeys } from 'es-toolkit'
-
-export type FieldErrors = Record<string, string[]>
-
-type ErrorBody = {
-  error?: string
-  errors?: FieldErrors
-}
-
-export class ApiError extends Error {
-  status: number
-  fieldErrors: FieldErrors
-
-  constructor(status: number, message: string, fieldErrors: FieldErrors = {}) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.fieldErrors = fieldErrors
-  }
-}
+import { ApiError, type ErrorBody } from '@/lib/apiError'
 
 const client = axios.create({
   baseURL: '/api',
@@ -46,7 +28,7 @@ client.interceptors.response.use(
 
     const { status, data } = error.response
     const body: ErrorBody = typeof data === 'object' && data !== null ? toCamelCaseKeys(data) : {}
-    throw new ApiError(status, body.error ?? 'Something went wrong. Please try again.', body.errors)
+    throw new ApiError(status, body.error, body.errors)
   }
 )
 

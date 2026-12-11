@@ -5,24 +5,14 @@ import { Button } from '@/components/ui/button'
 import { useLogout } from '@/hooks/useLogout'
 import { Spinner } from '@/components/ui/spinner'
 import { useNavigate } from 'react-router'
-import { toast } from '@/components/ui/toast'
 
 export default function AccountPage() {
   const { user } = useSession()
-  const { mutateAsync, isPending } = useLogout()
+  const { mutate, isPending } = useLogout()
   const navigate = useNavigate()
 
-  const handleLogout = async () => {
-    try {
-      await mutateAsync()
-      navigate('/', { replace: true })
-    } catch {
-      toast.add({
-        type: 'error',
-        description: 'An error occurred when logging out. Please try again.',
-      })
-    }
-  }
+  const handleLogout = () =>
+    mutate(undefined, { onSuccess: () => navigate('/', { replace: true }) })
 
   if (!user) return null
   return (

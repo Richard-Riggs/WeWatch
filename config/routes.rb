@@ -13,7 +13,7 @@ Rails.application.routes.draw do
     resources :movies, only: %i[index show], constraints: { id: /\d+/ }
     resources :genres, only: :index
     resources :movie_lists, path: "lists", only: %i[index show create update destroy] do
-      resources :items, controller: "movie_list_items", only: %i[create destroy]
+      resources :items, controller: "movie_list_items", only: %i[create destroy], param: :tmdb_id
     end
   end
 
