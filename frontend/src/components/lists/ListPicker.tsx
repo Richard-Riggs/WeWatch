@@ -1,9 +1,11 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import ListPickerRow from '@/components/lists/ListPickerRow'
+import NewListDrawer from '@/components/lists/NewListDrawer'
 import NewListForm from '@/components/lists/NewListForm'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useMovieLists } from '@/hooks/useMovieLists'
 import type { MovieList } from '@/types/movieList'
 
@@ -14,6 +16,7 @@ type Props = {
 export default function ListPicker({ movieId }: Props) {
   const { movieLists, query } = useMovieLists()
   const [isCreating, setIsCreating] = useState(false)
+  const isDesktop = useBreakpoint('md')
 
   if (!movieLists) {
     return query.isError ? (
@@ -35,7 +38,11 @@ export default function ListPicker({ movieId }: Props) {
   return (
     <>
       <ListPickerRows lists={movieLists} movieId={movieId} />
-      {isCreating ? (
+      {!isDesktop ? (
+        <div className="border-t p-1.5">
+          <NewListDrawer movieId={movieId} />
+        </div>
+      ) : isCreating ? (
         <NewListForm
           movieId={movieId}
           className="border-t"
@@ -46,7 +53,7 @@ export default function ListPicker({ movieId }: Props) {
         <div className="border-t p-1.5">
           <Button
             variant="ghost"
-            className="h-12 w-full justify-start gap-3 px-2.5 md:h-10"
+            className="h-10 w-full justify-start gap-3 px-2.5"
             onClick={() => setIsCreating(true)}
           >
             <Plus className="size-5" aria-hidden />

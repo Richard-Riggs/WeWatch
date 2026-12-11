@@ -85,7 +85,7 @@ export default function AddToListButton({ movie, className }: Props) {
         {icon}
       </DrawerTrigger>
       <DrawerVirtualKeyboardProvider>
-        <DrawerContent className="[--bleed:100dvh]">
+        <DrawerContent className="[--bleed:100dvh] [--drawer-content-height:auto]">
           <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
             <DrawerTitle className="text-lg font-semibold">Add to list</DrawerTitle>
             <DrawerDescription>{heading}</DrawerDescription>
