@@ -13,7 +13,7 @@ import { flushSync } from 'react-dom'
 import { cn } from 'cn'
 import { Form } from '@base-ui/react'
 import { blurActiveElement, dismissKeyboardOnSwipe, preventFocusScrollOnTouch } from '@/lib/dom'
-import type { MovieFilters } from '@/queries/moviesQuery'
+import { activeFilterCount, type MovieFilters } from '@/queries/moviesQuery'
 import GenreScroller from '@/components/movies/GenreScroller'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
@@ -23,6 +23,11 @@ const barButtonClassName =
 
 export default function MovieFiltersBar() {
   const { filters, setFilters } = useMovieFilters()
+  const filterCount = activeFilterCount(filters)
+
+  // Keeps the last count on the badge while it animates out
+  const [badgeCount, setBadgeCount] = useState(filterCount)
+  if (filterCount > 0 && filterCount !== badgeCount) setBadgeCount(filterCount)
 
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const searchInputCallbackRef = useCallback((el: HTMLInputElement | null) => {
@@ -106,9 +111,25 @@ export default function MovieFiltersBar() {
 
             <MovieFiltersSheet
               trigger={
-                <Button variant="secondary" size="lg" className={barButtonClassName}>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className={cn(barButtonClassName, 'relative')}
+                >
                   <SlidersHorizontal className="size-5" />
                   <span className="sr-only md:not-sr-only">Filters</span>
+                  <span
+                    aria-hidden={filterCount === 0}
+                    className={cn(
+                      'absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground transition-all duration-200',
+                      filterCount > 0
+                        ? 'visible opacity-100'
+                        : 'invisible opacity-0 motion-safe:scale-50'
+                    )}
+                  >
+                    {badgeCount}
+                    <span className="sr-only"> active</span>
+                  </span>
                 </Button>
               }
             />

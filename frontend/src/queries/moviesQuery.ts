@@ -15,6 +15,9 @@ export type MovieFilters = {
   sort?: MovieSort
 }
 
+export const activeFilterCount = ({ genreIds, language }: MovieFilters) =>
+  (genreIds?.length ?? 0) + (language ? 1 : 0)
+
 export type MoviesResponse = {
   page: number
   results: Movie[]
