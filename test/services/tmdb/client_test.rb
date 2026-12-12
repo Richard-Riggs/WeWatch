@@ -9,7 +9,7 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
   end
 
   test "discover sorts by popularity by default, with a vote count floor" do
-    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "50")
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "en")
 
     @client.discover(page: 1)
 
@@ -17,7 +17,7 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
   end
 
   test "discover joins genre ids with a pipe so any genre matches" do
-    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "50", with_genres: "27|35")
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "en", with_genres: "27|35")
 
     @client.discover(page: 1, genre_ids: [ "27", "35" ])
 
@@ -25,7 +25,7 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
   end
 
   test "discover sorts by rating with a vote count floor" do
-    stub = stub_discover(page: "1", sort_by: "vote_average.desc", "vote_count.gte": "300")
+    stub = stub_discover(page: "1", sort_by: "vote_average.desc", "vote_count.gte": "300", with_original_language: "en")
 
     @client.discover(page: 1, sort: "rating")
 
@@ -38,7 +38,8 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
         page: "1",
         sort_by: "primary_release_date.desc",
         "primary_release_date.lte": "2026-12-03",
-        "vote_count.gte": "50"
+        "vote_count.gte": "50",
+        with_original_language: "en"
       )
 
       @client.discover(page: 1, sort: "release_date")
@@ -48,7 +49,7 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
   end
 
   test "discover falls back to popularity for an unknown sort" do
-    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "50")
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "en")
 
     @client.discover(page: 1, sort: "revenue")
 
