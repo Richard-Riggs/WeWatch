@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { isMovieSort, type MovieFilters, type MovieSort } from '@/queries/moviesQuery'
@@ -22,7 +22,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
+import { movieLanguages } from '@/lib/movieLanguages'
 
 const sortOptions: { value: MovieSort; label: string }[] = [
   { value: 'popularity', label: 'Most popular' },
@@ -51,8 +53,13 @@ export default function MovieFiltersSheet({ trigger }: Props) {
     setDraft({ ...draft, sort: value === 'popularity' ? undefined : value })
   }
 
+  const handleLanguageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const { value } = event.target
+    setDraft({ ...draft, language: value === 'en' ? undefined : value })
+  }
+
   const applyFilters = () => {
-    setFilters({ genreIds: draft.genreIds, sort: draft.sort })
+    setFilters({ genreIds: draft.genreIds, language: draft.language, sort: draft.sort })
     setOpen(false)
   }
 
@@ -77,6 +84,23 @@ export default function MovieFiltersSheet({ trigger }: Props) {
           onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
           className="flex-wrap"
         />
+      </FieldSet>
+
+      <FieldSet>
+        <FieldLegend>Language</FieldLegend>
+        <NativeSelect
+          aria-label="Language"
+          value={draft.language ?? 'en'}
+          onChange={handleLanguageChange}
+          className="w-full"
+        >
+          {movieLanguages.map(({ code, name }) => (
+            <Fragment key={code}>
+              <NativeSelectOption value={code}>{name}</NativeSelectOption>
+              {code === 'all' && <hr />}
+            </Fragment>
+          ))}
+        </NativeSelect>
       </FieldSet>
     </>
   )

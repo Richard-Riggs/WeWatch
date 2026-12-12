@@ -8,7 +8,7 @@ class Api::MoviesController < ApplicationController
     page = params[:page].to_i.clamp(1, 500)
 
     if params[:query].blank?
-      @movies_response = client.discover(page: page, genre_ids: params[:genre_ids], sort: params[:sort])
+      @movies_response = client.discover(page: page, genre_ids: params[:genre_ids], sort: params[:sort], language: params[:language])
     else
       @movies_response = client.search(page: page, query: params[:query])
     end
