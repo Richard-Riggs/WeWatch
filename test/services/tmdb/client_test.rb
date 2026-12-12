@@ -8,8 +8,8 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     @client = Tmdb::Client.new
   end
 
-  test "discover sorts by popularity by default" do
-    stub = stub_discover(page: "1", sort_by: "popularity.desc")
+  test "discover sorts by popularity by default, with a vote count floor" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "50")
 
     @client.discover(page: 1)
 
@@ -17,7 +17,7 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
   end
 
   test "discover joins genre ids with a pipe so any genre matches" do
-    stub = stub_discover(page: "1", sort_by: "popularity.desc", with_genres: "27|35")
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "50", with_genres: "27|35")
 
     @client.discover(page: 1, genre_ids: [ "27", "35" ])
 
@@ -48,7 +48,7 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
   end
 
   test "discover falls back to popularity for an unknown sort" do
-    stub = stub_discover(page: "1", sort_by: "popularity.desc")
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "50")
 
     @client.discover(page: 1, sort: "revenue")
 

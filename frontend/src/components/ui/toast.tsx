@@ -41,7 +41,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
-        'group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-2xl border bg-linear-to-b from-popover to-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:top-auto md:bottom-0 md:origin-bottom',
+        'group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-2xl border bg-linear-to-b from-popover to-popover text-popover-foreground shadow-xl/50 will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:top-auto md:bottom-0 md:origin-bottom',
         // 1 stacks down from the top, -1 stacks up from the bottom
         '[--dir:1] md:[--dir:-1]',
         // A gradient, because iOS Safari tints the status bar with the background color of fixed elements

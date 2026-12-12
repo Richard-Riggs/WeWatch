@@ -21,8 +21,12 @@ module Tmdb
       end
     end
 
-    def discover(page:, genre_ids: [], sort: nil)
-      params = { page:, with_genres: Array(genre_ids).join("|").presence }
+    def discover(page:, genre_ids: [], sort: nil, language: nil)
+      params = {
+        page:,
+        with_genres: Array(genre_ids).join("|").presence,
+        with_original_language: original_language(language)
+      }
       get("discover/movie", params.merge(sort_params(sort)), 6.hours)
     end
 
@@ -39,6 +43,11 @@ module Tmdb
     end
 
     private
+      def original_language(language)
+        return if language == "all"
+        language.to_s.match?(/\A[a-z]{2}\z/) ? language : "en"
+      end
+
       # Vote-count floors keep obscure titles with a handful of votes out of the results.
       def sort_params(sort)
         case sort
@@ -47,7 +56,7 @@ module Tmdb
         when "release_date"
           { sort_by: "primary_release_date.desc", "primary_release_date.lte": Date.current.iso8601, "vote_count.gte": 50 }
         else
-          { sort_by: "popularity.desc" }
+          { sort_by: "popularity.desc", "vote_count.gte": 10 }
         end
       end
 

@@ -1,0 +1,30 @@
+export const movieLanguages = [
+  { code: 'en', name: 'English' },
+  { code: 'all', name: 'All languages' },
+  { code: 'ar', name: 'Arabic' },
+  { code: 'cn', name: 'Cantonese' },
+  { code: 'da', name: 'Danish' },
+  { code: 'nl', name: 'Dutch' },
+  { code: 'fr', name: 'French' },
+  { code: 'de', name: 'German' },
+  { code: 'el', name: 'Greek' },
+  { code: 'hi', name: 'Hindi' },
+  { code: 'it', name: 'Italian' },
+  { code: 'ja', name: 'Japanese' },
+  { code: 'ko', name: 'Korean' },
+  { code: 'ml', name: 'Malayalam' },
+  { code: 'zh', name: 'Mandarin' },
+  { code: 'no', name: 'Norwegian' },
+  { code: 'pl', name: 'Polish' },
+  { code: 'pt', name: 'Portuguese' },
+  { code: 'ru', name: 'Russian' },
+  { code: 'es', name: 'Spanish' },
+  { code: 'sv', name: 'Swedish' },
+  { code: 'ta', name: 'Tamil' },
+  { code: 'te', name: 'Telugu' },
+  { code: 'th', name: 'Thai' },
+  { code: 'tr', name: 'Turkish' },
+] as const
+
+export const isMovieLanguage = (value: unknown): value is string =>
+  movieLanguages.some(({ code }) => code === value)
