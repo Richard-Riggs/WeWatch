@@ -21,12 +21,12 @@ module Tmdb
       end
     end
 
-    def discover(page:, genre_ids: [], sort: nil, language: nil)
+    def discover(page:, genre_ids: [], sort: nil, language: nil, provider_ids: [])
       params = {
         page:,
         with_genres: Array(genre_ids).join("|").presence,
         with_original_language: original_language(language)
-      }
+      }.merge(watch_provider_params(provider_ids))
       get("discover/movie", params.merge(sort_params(sort)), 6.hours)
     end
 
@@ -46,6 +46,13 @@ module Tmdb
       def original_language(language)
         return if language == "all"
         language.to_s.match?(/\A[a-z]{2}\z/) ? language : "en"
+      end
+
+      def watch_provider_params(ids)
+        provider_ids = StreamingServices.provider_ids_for(ids)
+        return {} if provider_ids.empty?
+
+        { watch_region: "US", with_watch_providers: provider_ids.join("|") }
       end
 
       # Vote-count floors keep obscure titles with a handful of votes out of the results.
