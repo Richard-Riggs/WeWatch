@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { Fragment, useState } from 'react'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
@@ -12,8 +13,7 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer'
 import { FieldLegend, FieldSet } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   Sheet,
   SheetContent,
@@ -23,12 +23,13 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
+import GenreToggleGroup, { chipClassName } from '@/components/movies/GenreToggleGroup'
+import ServiceToggleGroup from '@/components/movies/ServiceToggleGroup'
 import { movieLanguages } from '@/lib/movieLanguages'
 
 const sortOptions: { value: MovieSort; label: string }[] = [
-  { value: 'popularity', label: 'Most popular' },
-  { value: 'rating', label: 'Highest rated' },
+  { value: 'popularity', label: 'Popular' },
+  { value: 'rating', label: 'Top Rated' },
   { value: 'release_date', label: 'Newest' },
 ]
 
@@ -48,7 +49,7 @@ export default function MovieFiltersSheet({ trigger }: Props) {
     setOpen(nextOpen)
   }
 
-  const handleSortChange = (value: unknown) => {
+  const handleSortChange = ([value]: string[]) => {
     if (!isMovieSort(value)) return
     setDraft({ ...draft, sort: value === 'popularity' ? undefined : value })
   }
@@ -59,7 +60,12 @@ export default function MovieFiltersSheet({ trigger }: Props) {
   }
 
   const applyFilters = () => {
-    setFilters({ genreIds: draft.genreIds, language: draft.language, sort: draft.sort })
+    setFilters({
+      genreIds: draft.genreIds,
+      language: draft.language,
+      providerIds: draft.providerIds,
+      sort: draft.sort,
+    })
     setOpen(false)
   }
 
@@ -67,21 +73,27 @@ export default function MovieFiltersSheet({ trigger }: Props) {
     <>
       <FieldSet>
         <FieldLegend>Sort by</FieldLegend>
-        <RadioGroup value={draft.sort ?? 'popularity'} onValueChange={handleSortChange}>
+        <ToggleGroup
+          variant="outline"
+          spacing={0}
+          aria-label="Sort by"
+          value={[draft.sort ?? 'popularity']}
+          onValueChange={handleSortChange}
+          className="w-full"
+        >
           {sortOptions.map(({ value, label }) => (
-            <Label key={value} className="gap-3 py-1 text-sm font-normal">
-              <RadioGroupItem value={value} className="size-5" />
+            <ToggleGroupItem key={value} value={value} className={cn('flex-1', chipClassName)}>
               {label}
-            </Label>
+            </ToggleGroupItem>
           ))}
-        </RadioGroup>
+        </ToggleGroup>
       </FieldSet>
 
       <FieldSet>
-        <FieldLegend>Genre</FieldLegend>
-        <GenreToggleGroup
-          value={draft.genreIds ?? []}
-          onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
+        <FieldLegend>Streaming on</FieldLegend>
+        <ServiceToggleGroup
+          value={draft.providerIds ?? []}
+          onValueChange={(providerIds) => setDraft({ ...draft, providerIds })}
           className="flex-wrap"
         />
       </FieldSet>
@@ -101,6 +113,15 @@ export default function MovieFiltersSheet({ trigger }: Props) {
             </Fragment>
           ))}
         </NativeSelect>
+      </FieldSet>
+
+      <FieldSet>
+        <FieldLegend>Genre</FieldLegend>
+        <GenreToggleGroup
+          value={draft.genreIds ?? []}
+          onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
+          className="flex-wrap"
+        />
       </FieldSet>
     </>
   )
@@ -124,7 +145,7 @@ export default function MovieFiltersSheet({ trigger }: Props) {
             <SheetTitle className="text-xl font-semibold">Discover Filters</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col gap-6 overflow-y-auto px-4">{fields}</div>
-          <SheetFooter className="flex-row pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
+          <SheetFooter className="flex-row border-t pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
             {actions}
           </SheetFooter>
         </SheetContent>
@@ -140,7 +161,7 @@ export default function MovieFiltersSheet({ trigger }: Props) {
           <DrawerTitle className="text-lg font-semibold">Discover Filters</DrawerTitle>
         </DrawerHeader>
         <div className="flex min-h-0 flex-col gap-6 overflow-y-auto p-4">{fields}</div>
-        <DrawerFooter className="flex-row pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
+        <DrawerFooter className="flex-row border-t pt-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
           {actions}
         </DrawerFooter>
       </DrawerContent>

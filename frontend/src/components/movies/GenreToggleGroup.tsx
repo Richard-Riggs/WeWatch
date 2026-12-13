@@ -1,7 +1,7 @@
 import { useGenres } from '@/hooks/useGenres'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
-const chipClassName =
+export const chipClassName =
   'aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/80'
 
 type Props = {

@@ -21,13 +21,17 @@ module Tmdb
       end
     end
 
-    def discover(page:, genre_ids: [], sort: nil, language: nil)
+    def discover(page:, genre_ids: [], sort: nil, language: nil, provider_ids: [])
       params = {
         page:,
         with_genres: Array(genre_ids).join("|").presence,
         with_original_language: original_language(language)
-      }
-      get("discover/movie", params.merge(sort_params(sort)), 6.hours)
+      }.merge(
+        watch_provider_params(provider_ids),
+        sort_params(sort, language)
+      )
+
+      get("discover/movie", params, 6.hours)
     end
 
     def search(page:, query:)
@@ -36,6 +40,10 @@ module Tmdb
 
     def genres
       get("genre/movie/list", {}, 1.week)
+    end
+
+    def watch_providers
+      get("watch/providers/movie", { watch_region: "US" }, 1.week)
     end
 
     def movie(id)
@@ -48,16 +56,28 @@ module Tmdb
         language.to_s.match?(/\A[a-z]{2}\z/) ? language : "en"
       end
 
+      def watch_provider_params(ids)
+        provider_ids = StreamingServices.provider_ids_for(ids)
+        return {} if provider_ids.empty?
+
+        { watch_region: "US", with_watch_providers: provider_ids.join("|") }
+      end
+
       # Vote-count floors keep obscure titles with a handful of votes out of the results.
-      def sort_params(sort)
+      def sort_params(sort, language)
         case sort
         when "rating"
-          { sort_by: "vote_average.desc", "vote_count.gte": 300 }
+          { sort_by: "vote_average.desc", "vote_count.gte": top_rated_floor(language) }
         when "release_date"
-          { sort_by: "primary_release_date.desc", "primary_release_date.lte": Date.current.iso8601, "vote_count.gte": 50 }
+          { sort_by: "primary_release_date.desc", "primary_release_date.lte": Date.current.iso8601, "vote_count.gte": 10 }
         else
           { sort_by: "popularity.desc", "vote_count.gte": 10 }
         end
+      end
+
+      # Far fewer people rate films outside English, so using the same floor would empty out results for smaller languages.
+      def top_rated_floor(language)
+        original_language(language).in?([ nil, "en" ]) ? 300 : 20
       end
 
       def get(path, params, expires_in)

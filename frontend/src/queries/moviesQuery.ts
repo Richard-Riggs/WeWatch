@@ -11,12 +11,13 @@ export const isMovieSort = (value: unknown): value is MovieSort =>
 export type MovieFilters = {
   genreIds?: number[]
   language?: string
+  providerIds?: number[]
   query?: string
   sort?: MovieSort
 }
 
-export const activeFilterCount = ({ genreIds, language }: MovieFilters) =>
-  (genreIds?.length ?? 0) + (language ? 1 : 0)
+export const activeFilterCount = ({ genreIds, language, providerIds }: MovieFilters) =>
+  (genreIds?.length ?? 0) + (providerIds?.length ?? 0) + (language ? 1 : 0)
 
 export type MoviesResponse = {
   page: number

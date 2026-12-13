@@ -32,13 +32,21 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_requested stub
   end
 
+  test "discover uses a lower rating floor for languages other than English" do
+    stub = stub_discover(page: "1", sort_by: "vote_average.desc", "vote_count.gte": "20", with_original_language: "ja")
+
+    @client.discover(page: 1, sort: "rating", language: "ja")
+
+    assert_requested stub
+  end
+
   test "discover sorts by release date, excluding unreleased movies" do
     travel_to Date.new(2026, 12, 3) do
       stub = stub_discover(
         page: "1",
         sort_by: "primary_release_date.desc",
         "primary_release_date.lte": "2026-12-03",
-        "vote_count.gte": "50",
+        "vote_count.gte": "10",
         with_original_language: "en"
       )
 
@@ -56,6 +64,68 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_requested stub
   end
 
+  test "discover filters by a language code" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "ja")
+
+    @client.discover(page: 1, language: "ja")
+
+    assert_requested stub
+  end
+
+  test "discover sends no language filter for all languages" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10")
+
+    @client.discover(page: 1, language: "all")
+
+    assert_requested stub
+  end
+
+  test "discover falls back to English for a malformed language code" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "en")
+
+    @client.discover(page: 1, language: "en-US")
+
+    assert_requested stub
+  end
+
+  test "discover expands services to all their tiers, joined with a pipe, in the US" do
+    stub = stub_discover(
+      page: "1",
+      sort_by: "popularity.desc",
+      "vote_count.gte": "10",
+      with_original_language: "en",
+      watch_region: "US",
+      with_watch_providers: "8|1796|9|2100|613"
+    )
+
+    @client.discover(page: 1, provider_ids: [ "8", "9" ])
+
+    assert_requested stub
+  end
+
+  test "discover ignores unknown and malformed provider ids" do
+    stub = stub_discover(
+      page: "1",
+      sort_by: "popularity.desc",
+      "vote_count.gte": "10",
+      with_original_language: "en",
+      watch_region: "US",
+      with_watch_providers: "8|1796"
+    )
+
+    @client.discover(page: 1, provider_ids: [ "8", "999", "8abc" ])
+
+    assert_requested stub
+  end
+
+  test "discover sends no provider params when no provider ids are valid" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "en")
+
+    @client.discover(page: 1, provider_ids: [ "999", "abc" ])
+
+    assert_requested stub
+  end
+
   test "movie fetches details by id" do
     stub = stub_request(:get, "https://api.themoviedb.org/3/movie/329865")
       .to_return(body: { id: 329865, title: "Arrival" }.to_json, headers: { "Content-Type" => "application/json" })
@@ -68,6 +138,16 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     stub_request(:get, "https://api.themoviedb.org/3/movie/1").to_return(status: 404)
 
     assert_raises(Tmdb::Client::NotFound) { @client.movie(1) }
+  end
+
+  test "watch_providers fetches the US movie providers" do
+    body = { results: [ { provider_id: 8, provider_name: "Netflix", logo_path: "/netflix.jpg" } ] }
+    stub = stub_request(:get, "https://api.themoviedb.org/3/watch/providers/movie")
+      .with(query: { watch_region: "US" })
+      .to_return(body: body.to_json, headers: { "Content-Type" => "application/json" })
+
+    assert_equal([ 8 ], @client.watch_providers[:results].pluck(:provider_id))
+    assert_requested stub
   end
 
   private

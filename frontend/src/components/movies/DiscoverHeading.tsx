@@ -1,5 +1,9 @@
+import { Languages } from 'lucide-react'
 import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
+import { useWatchProviders } from '@/hooks/useWatchProviders'
+import RemovableBadge from '@/components/movies/RemovableBadge'
+import ServiceLogo from '@/components/movies/ServiceLogo'
 import type { Genre } from '@/types/genre'
 import type { MovieFilters, MovieSort } from '@/queries/moviesQuery'
 import { movieLanguages } from '@/lib/movieLanguages'
@@ -25,23 +29,64 @@ function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
   return `${prefix} ${genreListFormat.format(names)} Movies`
 }
 
-function getSubtitleParts(filters: MovieFilters): string[] {
-  if (filters.query) return []
+function DiscoverSubtitle() {
+  const { filters, setFilters } = useMovieFilters()
+  const { watchProviders } = useWatchProviders()
+  if (filters.query) return null
 
+  const services = (watchProviders ?? []).filter(({ id }) => filters.providerIds?.includes(id))
   const language = movieLanguages.find(({ code }) => code === filters.language)
-  return language ? [language.name] : []
+  const badgeCount = services.length + (language ? 1 : 0)
+  if (badgeCount === 0) return null
+
+  const removeService = (id: number) =>
+    setFilters({
+      ...filters,
+      providerIds: filters.providerIds?.filter((providerId) => providerId !== id),
+    })
+  const removeLanguage = () => setFilters({ ...filters, language: undefined })
+  const clearAll = () => setFilters({ ...filters, providerIds: [], language: undefined })
+
+  return (
+    <div className="mt-1.5 mb-3 flex flex-wrap gap-1.5">
+      {services.map(({ id, name, logoPath }) => (
+        <RemovableBadge
+          key={id}
+          label={name}
+          icon={<ServiceLogo logoPath={logoPath} className="size-4" />}
+          onRemove={() => removeService(id)}
+          className="pl-1"
+        />
+      ))}
+      {language && (
+        <RemovableBadge
+          label={language.name}
+          icon={<Languages data-icon="inline-start" aria-hidden />}
+          onRemove={removeLanguage}
+        />
+      )}
+      {badgeCount >= 2 && (
+        <button
+          type="button"
+          onClick={clearAll}
+          className="h-7 px-1.5 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Clear all
+        </button>
+      )}
+    </div>
+  )
 }
 
 export default function DiscoverHeading() {
   const { filters } = useMovieFilters()
   const { genres } = useGenres()
   const heading = getHeading(filters, genres)
-  const subtitle = getSubtitleParts(filters).join(' · ')
 
   return (
     <div>
       <h1 className="text-xl font-bold">{heading}</h1>
-      {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+      <DiscoverSubtitle />
     </div>
   )
 }
