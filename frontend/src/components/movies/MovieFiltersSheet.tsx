@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/sheet'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
+import ServiceToggleGroup from '@/components/movies/ServiceToggleGroup'
 import { movieLanguages } from '@/lib/movieLanguages'
 
 const sortOptions: { value: MovieSort; label: string }[] = [
@@ -59,7 +60,12 @@ export default function MovieFiltersSheet({ trigger }: Props) {
   }
 
   const applyFilters = () => {
-    setFilters({ genreIds: draft.genreIds, language: draft.language, sort: draft.sort })
+    setFilters({
+      genreIds: draft.genreIds,
+      language: draft.language,
+      providerIds: draft.providerIds,
+      sort: draft.sort,
+    })
     setOpen(false)
   }
 
@@ -101,6 +107,15 @@ export default function MovieFiltersSheet({ trigger }: Props) {
             </Fragment>
           ))}
         </NativeSelect>
+      </FieldSet>
+
+      <FieldSet>
+        <FieldLegend>Streaming on</FieldLegend>
+        <ServiceToggleGroup
+          value={draft.providerIds ?? []}
+          onValueChange={(providerIds) => setDraft({ ...draft, providerIds })}
+          className="flex-wrap"
+        />
       </FieldSet>
     </>
   )

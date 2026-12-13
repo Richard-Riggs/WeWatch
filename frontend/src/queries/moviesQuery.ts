@@ -11,6 +11,7 @@ export const isMovieSort = (value: unknown): value is MovieSort =>
 export type MovieFilters = {
   genreIds?: number[]
   language?: string
+  providerIds?: number[]
   query?: string
   sort?: MovieSort
 }

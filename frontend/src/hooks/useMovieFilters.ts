@@ -10,14 +10,16 @@ export function useMovieFilters() {
   const filters: MovieFilters = {
     genreIds: searchParams.getAll('genres').map(Number),
     language: isMovieLanguage(language) && language !== 'en' ? language : undefined,
+    providerIds: searchParams.getAll('services').map(Number),
     query: searchParams.get('q') ?? undefined,
     sort: isMovieSort(sort) ? sort : undefined,
   }
 
-  const setFilters = ({ genreIds, language, query, sort }: MovieFilters) => {
+  const setFilters = ({ genreIds, language, providerIds, query, sort }: MovieFilters) => {
     setSearchParams({
       genres: genreIds?.map(String) ?? [],
       language: language ? [language] : [],
+      services: providerIds?.map(String) ?? [],
       q: query ? [query] : [],
       sort: sort ? [sort] : [],
     })
