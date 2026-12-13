@@ -1,9 +1,8 @@
-import { cn } from 'cn'
 import { Languages } from 'lucide-react'
 import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useWatchProviders } from '@/hooks/useWatchProviders'
-import { Badge } from '@/components/ui/badge'
+import RemovableBadge from '@/components/movies/RemovableBadge'
 import ServiceLogo from '@/components/movies/ServiceLogo'
 import type { Genre } from '@/types/genre'
 import type { MovieFilters, MovieSort } from '@/queries/moviesQuery'
@@ -16,7 +15,6 @@ const sortPrefixes: Record<MovieSort, string> = {
   release_date: 'Newest',
 }
 const genreListFormat = new Intl.ListFormat('en', { type: 'disjunction' })
-const badgeClassName = 'h-6 gap-1.5 text-muted-foreground'
 
 function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
   if (filters.query) return `Results for “${filters.query}”`
@@ -31,27 +29,50 @@ function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
   return `${prefix} ${genreListFormat.format(names)} Movies`
 }
 
-function DiscoverSubtitle({ filters }: { filters: MovieFilters }) {
+function DiscoverSubtitle() {
+  const { filters, setFilters } = useMovieFilters()
   const { watchProviders } = useWatchProviders()
   if (filters.query) return null
 
   const services = (watchProviders ?? []).filter(({ id }) => filters.providerIds?.includes(id))
   const language = movieLanguages.find(({ code }) => code === filters.language)
-  if (services.length === 0 && !language) return null
+  const badgeCount = services.length + (language ? 1 : 0)
+  if (badgeCount === 0) return null
+
+  const removeService = (id: number) =>
+    setFilters({
+      ...filters,
+      providerIds: filters.providerIds?.filter((providerId) => providerId !== id),
+    })
+  const removeLanguage = () => setFilters({ ...filters, language: undefined })
+  const clearAll = () => setFilters({ ...filters, providerIds: [], language: undefined })
 
   return (
-    <div className="mt-1.5 flex flex-wrap gap-1.5">
+    <div className="mt-1.5 mb-3 flex flex-wrap gap-1.5">
       {services.map(({ id, name, logoPath }) => (
-        <Badge key={id} variant="outline" className={cn(badgeClassName, 'pl-1')}>
-          <ServiceLogo logoPath={logoPath} className="size-4" />
-          {name}
-        </Badge>
+        <RemovableBadge
+          key={id}
+          label={name}
+          icon={<ServiceLogo logoPath={logoPath} className="size-4" />}
+          onRemove={() => removeService(id)}
+          className="pl-1"
+        />
       ))}
       {language && (
-        <Badge variant="outline" className={badgeClassName}>
-          <Languages data-icon="inline-start" aria-hidden />
-          {language.name}
-        </Badge>
+        <RemovableBadge
+          label={language.name}
+          icon={<Languages data-icon="inline-start" aria-hidden />}
+          onRemove={removeLanguage}
+        />
+      )}
+      {badgeCount >= 2 && (
+        <button
+          type="button"
+          onClick={clearAll}
+          className="h-7 px-1.5 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Clear all
+        </button>
       )}
     </div>
   )
@@ -65,7 +86,7 @@ export default function DiscoverHeading() {
   return (
     <div>
       <h1 className="text-xl font-bold">{heading}</h1>
-      <DiscoverSubtitle filters={filters} />
+      <DiscoverSubtitle />
     </div>
   )
 }
