@@ -32,13 +32,21 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_requested stub
   end
 
+  test "discover uses a lower rating floor for languages other than English" do
+    stub = stub_discover(page: "1", sort_by: "vote_average.desc", "vote_count.gte": "20", with_original_language: "ja")
+
+    @client.discover(page: 1, sort: "rating", language: "ja")
+
+    assert_requested stub
+  end
+
   test "discover sorts by release date, excluding unreleased movies" do
     travel_to Date.new(2026, 12, 3) do
       stub = stub_discover(
         page: "1",
         sort_by: "primary_release_date.desc",
         "primary_release_date.lte": "2026-12-03",
-        "vote_count.gte": "50",
+        "vote_count.gte": "10",
         with_original_language: "en"
       )
 

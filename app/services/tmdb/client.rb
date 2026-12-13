@@ -28,7 +28,7 @@ module Tmdb
         with_original_language: original_language(language)
       }.merge(
         watch_provider_params(provider_ids),
-        sort_params(sort)
+        sort_params(sort, language)
       )
 
       get("discover/movie", params, 6.hours)
@@ -64,15 +64,20 @@ module Tmdb
       end
 
       # Vote-count floors keep obscure titles with a handful of votes out of the results.
-      def sort_params(sort)
+      def sort_params(sort, language)
         case sort
         when "rating"
-          { sort_by: "vote_average.desc", "vote_count.gte": 300 }
+          { sort_by: "vote_average.desc", "vote_count.gte": top_rated_floor(language) }
         when "release_date"
-          { sort_by: "primary_release_date.desc", "primary_release_date.lte": Date.current.iso8601, "vote_count.gte": 50 }
+          { sort_by: "primary_release_date.desc", "primary_release_date.lte": Date.current.iso8601, "vote_count.gte": 10 }
         else
           { sort_by: "popularity.desc", "vote_count.gte": 10 }
         end
+      end
+
+      # Far fewer people rate films outside English, so using the same floor would empty out results for smaller languages.
+      def top_rated_floor(language)
+        original_language(language).in?([ nil, "en" ]) ? 300 : 20
       end
 
       def get(path, params, expires_in)
