@@ -56,6 +56,68 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_requested stub
   end
 
+  test "discover filters by a language code" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "ja")
+
+    @client.discover(page: 1, language: "ja")
+
+    assert_requested stub
+  end
+
+  test "discover sends no language filter for all languages" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10")
+
+    @client.discover(page: 1, language: "all")
+
+    assert_requested stub
+  end
+
+  test "discover falls back to English for a malformed language code" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "en")
+
+    @client.discover(page: 1, language: "en-US")
+
+    assert_requested stub
+  end
+
+  test "discover expands services to all their tiers, joined with a pipe, in the US" do
+    stub = stub_discover(
+      page: "1",
+      sort_by: "popularity.desc",
+      "vote_count.gte": "10",
+      with_original_language: "en",
+      watch_region: "US",
+      with_watch_providers: "8|1796|9|2100|613"
+    )
+
+    @client.discover(page: 1, provider_ids: [ "8", "9" ])
+
+    assert_requested stub
+  end
+
+  test "discover ignores unknown and malformed provider ids" do
+    stub = stub_discover(
+      page: "1",
+      sort_by: "popularity.desc",
+      "vote_count.gte": "10",
+      with_original_language: "en",
+      watch_region: "US",
+      with_watch_providers: "8|1796"
+    )
+
+    @client.discover(page: 1, provider_ids: [ "8", "999", "8abc" ])
+
+    assert_requested stub
+  end
+
+  test "discover sends no provider params when no provider ids are valid" do
+    stub = stub_discover(page: "1", sort_by: "popularity.desc", "vote_count.gte": "10", with_original_language: "en")
+
+    @client.discover(page: 1, provider_ids: [ "999", "abc" ])
+
+    assert_requested stub
+  end
+
   test "movie fetches details by id" do
     stub = stub_request(:get, "https://api.themoviedb.org/3/movie/329865")
       .to_return(body: { id: 329865, title: "Arrival" }.to_json, headers: { "Content-Type" => "application/json" })

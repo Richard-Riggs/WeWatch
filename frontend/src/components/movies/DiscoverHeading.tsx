@@ -1,6 +1,9 @@
+import { cn } from 'cn'
+import { Languages } from 'lucide-react'
 import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useWatchProviders } from '@/hooks/useWatchProviders'
+import { Badge } from '@/components/ui/badge'
 import ServiceLogo from '@/components/movies/ServiceLogo'
 import type { Genre } from '@/types/genre'
 import type { MovieFilters, MovieSort } from '@/queries/moviesQuery'
@@ -13,6 +16,7 @@ const sortPrefixes: Record<MovieSort, string> = {
   release_date: 'Newest',
 }
 const genreListFormat = new Intl.ListFormat('en', { type: 'disjunction' })
+const badgeClassName = 'h-6 gap-1.5 text-muted-foreground'
 
 function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
   if (filters.query) return `Results for “${filters.query}”`
@@ -36,17 +40,20 @@ function DiscoverSubtitle({ filters }: { filters: MovieFilters }) {
   if (services.length === 0 && !language) return null
 
   return (
-    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
-      {services.length > 0 && 'On'}
+    <div className="mt-1.5 flex flex-wrap gap-1.5">
       {services.map(({ id, name, logoPath }) => (
-        <span key={id} className="inline-flex items-center gap-1">
+        <Badge key={id} variant="outline" className={cn(badgeClassName, 'pl-1')}>
           <ServiceLogo logoPath={logoPath} className="size-4" />
           {name}
-        </span>
+        </Badge>
       ))}
-      {services.length > 0 && language && <span aria-hidden>·</span>}
-      {language && <span>{language.name}</span>}
-    </p>
+      {language && (
+        <Badge variant="outline" className={badgeClassName}>
+          <Languages data-icon="inline-start" aria-hidden />
+          {language.name}
+        </Badge>
+      )}
+    </div>
   )
 }
 
