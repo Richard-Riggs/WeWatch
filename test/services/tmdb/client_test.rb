@@ -140,6 +140,16 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_raises(Tmdb::Client::NotFound) { @client.movie(1) }
   end
 
+  test "watch_providers fetches the US movie providers" do
+    body = { results: [ { provider_id: 8, provider_name: "Netflix", logo_path: "/netflix.jpg" } ] }
+    stub = stub_request(:get, "https://api.themoviedb.org/3/watch/providers/movie")
+      .with(query: { watch_region: "US" })
+      .to_return(body: body.to_json, headers: { "Content-Type" => "application/json" })
+
+    assert_equal([ 8 ], @client.watch_providers[:results].pluck(:provider_id))
+    assert_requested stub
+  end
+
   private
     def stub_discover(query)
       stub_request(:get, DISCOVER_URL)
