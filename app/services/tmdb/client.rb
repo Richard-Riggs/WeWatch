@@ -38,6 +38,10 @@ module Tmdb
       get("genre/movie/list", {}, 1.week)
     end
 
+    def watch_providers
+      get("watch/providers/movie", { watch_region: "US" }, 1.week)
+    end
+
     def movie(id)
       get("movie/#{Integer(id)}", {}, 1.day)
     end
