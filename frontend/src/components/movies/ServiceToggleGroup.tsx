@@ -19,6 +19,7 @@ export default function ServiceToggleGroup({ value, onValueChange, className }: 
       value={value.map(String)}
       onValueChange={(ids) => onValueChange(ids.map(Number))}
       className={className}
+      multiple={true}
     >
       {watchProviders?.map(({ id, name, logoPath }) => (
         <ToggleGroupItem key={id} value={String(id)} className={chipClassName}>

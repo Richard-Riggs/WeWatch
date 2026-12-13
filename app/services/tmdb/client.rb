@@ -26,8 +26,12 @@ module Tmdb
         page:,
         with_genres: Array(genre_ids).join("|").presence,
         with_original_language: original_language(language)
-      }.merge(watch_provider_params(provider_ids))
-      get("discover/movie", params.merge(sort_params(sort)), 6.hours)
+      }.merge(
+        watch_provider_params(provider_ids),
+        sort_params(sort)
+      )
+
+      get("discover/movie", params, 6.hours)
     end
 
     def search(page:, query:)
