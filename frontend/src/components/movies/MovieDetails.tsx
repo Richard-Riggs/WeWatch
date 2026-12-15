@@ -39,11 +39,18 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
           <MetaLine year={year} details={details} />
         </div>
       </div>
-      {movie.overview && (
-        <p className="px-4 pt-4 pb-6 text-sm leading-relaxed md:px-8 md:pt-6 md:pb-8 md:text-[15px]">
-          {movie.overview}
-        </p>
-      )}
+      <div className="flex flex-col gap-4.5 px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-8">
+        <Genres details={details} />
+        <div>
+          {details?.tagline && (
+            <p className="mb-1.5 text-sm text-muted-foreground italic">{details.tagline}</p>
+          )}
+          {movie.overview && (
+            <p className="text-sm leading-relaxed md:text-[15px]">{movie.overview}</p>
+          )}
+          <Director details={details} />
+        </div>
+      </div>
     </div>
   )
 }
@@ -88,6 +95,40 @@ function MetaLine({ year, details }: { year: string; details?: Details }) {
         </div>
       )}
     </>
+  )
+}
+
+function Genres({ details }: { details?: Details }) {
+  if (!details) {
+    return (
+      <div className="flex gap-1.5">
+        <Skeleton className="h-5 w-16 rounded-full" />
+        <Skeleton className="h-5 w-20 rounded-full" />
+        <Skeleton className="h-5 w-14 rounded-full" />
+      </div>
+    )
+  }
+  if (!details.genres.length) return null
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {details.genres.map((genre) => (
+        <Badge key={genre.id} variant="secondary">
+          {genre.name}
+        </Badge>
+      ))}
+    </div>
+  )
+}
+
+function Director({ details }: { details?: Details }) {
+  if (!details) return <Skeleton className="mt-2.5 h-4 w-40" />
+  if (!details.director) return null
+
+  return (
+    <p className="mt-2.5 text-[13px] text-muted-foreground">
+      Directed by <span className="font-medium text-foreground">{details.director}</span>
+    </p>
   )
 }
 
