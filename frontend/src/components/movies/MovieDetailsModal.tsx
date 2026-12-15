@@ -36,7 +36,7 @@ export default function MovieDetailsModal({ movies }: Props) {
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogContent
           showCloseButton={false}
-          className={`top-[round(50%,1px)] flex max-h-[calc(100dvh-4rem)] translate-y-[round(-50%,1px)] flex-col gap-0 overflow-hidden p-0 ${notFound ? 'sm:max-w-sm' : 'sm:max-w-3xl'}`}
+          className={`top-[round(50%,1px)] flex max-h-[calc(100dvh-4rem)] translate-y-[round(-50%,1px)] flex-col gap-0 overflow-hidden p-0 shadow-xl/20 ${notFound ? 'sm:max-w-sm' : 'sm:max-w-3xl'}`}
         >
           {notFound ? (
             <NotFound Title={DialogTitle} onClose={closeDetails} />

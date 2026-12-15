@@ -19,9 +19,11 @@ type Props = {
   Title: TitleComponent
 }
 
-const headerClassName = 'relative -mt-18 flex items-start gap-3.5 px-4 md:-mt-30 md:gap-6 md:px-8'
-const titleColumnClassName = 'flex min-w-0 flex-1 flex-col gap-0.5 pt-20 md:gap-1 md:pt-32'
-const posterClassName = 'w-24 shrink-0 md:w-40'
+const headerClassName =
+  'relative -mt-18 flex items-stretch gap-3.5 px-4 md:-mt-30 md:items-start md:gap-6 md:px-8'
+const titleColumnClassName = 'relative min-w-0 flex-1 md:pt-32'
+const titleStackClassName = 'absolute inset-x-0 bottom-0 flex flex-col gap-0.5 md:static md:gap-1'
+const posterClassName = 'w-24 shrink-0 self-start md:w-40'
 
 export default function MovieDetails({ movieId, placeholder, Title }: Props) {
   const { details, query } = useMovieDetails(movieId)
@@ -53,8 +55,10 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
           sizes="(min-width:768px) 160px, 96px"
         />
         <div className={titleColumnClassName}>
-          <Title className="text-[22px] leading-tight font-bold md:text-3xl">{movie.title}</Title>
-          <MetaLine year={year} details={details} loading={loading} />
+          <div className={titleStackClassName}>
+            <Title className="text-[22px] leading-tight font-bold md:text-3xl">{movie.title}</Title>
+            <MetaLine year={year} details={details} loading={loading} />
+          </div>
         </div>
       </div>
       <div className="flex flex-col gap-4.5 px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-8">
@@ -166,13 +170,15 @@ function HeaderSkeleton({ Title, loading }: { Title: TitleComponent; loading: bo
       <div className={headerClassName}>
         <Skeleton className={`${posterClassName} aspect-2/3 ${loading ? '' : 'animate-none'}`} />
         <div className={titleColumnClassName}>
-          <Title className="sr-only">{loading ? 'Loading movie' : "Couldn't load movie"}</Title>
-          {loading && (
-            <>
-              <Skeleton className="h-6 w-3/4 md:h-8" />
-              <Skeleton className="h-4 w-32" />
-            </>
-          )}
+          <div className={titleStackClassName}>
+            <Title className="sr-only">{loading ? 'Loading movie' : "Couldn't load movie"}</Title>
+            {loading && (
+              <>
+                <Skeleton className="h-6 w-3/4 md:h-8" />
+                <Skeleton className="h-4 w-32" />
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
