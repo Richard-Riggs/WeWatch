@@ -20,7 +20,7 @@ export default function CastList({ cast, loading }: Props) {
         <div className="scroll-fade-x transition-[--scroll-fade-s,--scroll-fade-e] duration-200 [--fade:--spacing(10)] group-data-overflow-x-end/cast:[--scroll-fade-e:var(--fade)] group-data-overflow-x-start/cast:[--scroll-fade-s:var(--fade)]">
           <ScrollArea.Viewport>
             <ScrollArea.Content className="md:min-w-0!">
-              <ul className="flex gap-3 pr-4 md:grid md:grid-cols-6 md:pr-0 md:[&>li:nth-child(n+7)]:hidden">
+              <ul className="flex gap-2 pr-4 md:grid md:grid-cols-6 md:pr-0 md:[&>li:nth-child(n+7)]:hidden">
                 {cast
                   ? cast.map((member) => <CastItem key={member.id} member={member} />)
                   : Array.from({ length: 6 }, (_, i) => (

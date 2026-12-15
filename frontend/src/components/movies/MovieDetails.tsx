@@ -5,6 +5,7 @@ import { isNotFound } from '@/lib/apiError'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
 import CastList from '@/components/movies/CastList'
 import MoviePoster from '@/components/movies/MoviePoster'
+import StreamingProviders from '@/components/movies/StreamingProviders'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -66,7 +67,9 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
           )}
           <Director details={details} loading={loading} />
         </div>
+        <StreamingProviders providers={details?.streamingProviders} loading={loading} />
         <CastList cast={details?.cast} loading={loading} />
+
         {loadError}
       </div>
     </div>
