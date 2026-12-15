@@ -140,6 +140,19 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_raises(Tmdb::Client::NotFound) { @client.movie(1) }
   end
 
+  test "movie_details fetches credits, release dates and providers in one request" do
+    stub = stub_tmdb_movie_details(329865)
+
+    assert_equal("Arrival", @client.movie_details(329865)[:title])
+    assert_requested stub
+  end
+
+  test "movie_details raises NotFound for an unknown id" do
+    stub_request(:get, "https://api.themoviedb.org/3/movie/1").with(query: hash_including({})).to_return(status: 404)
+
+    assert_raises(Tmdb::Client::NotFound) { @client.movie_details(1) }
+  end
+
   test "watch_providers fetches the US movie providers" do
     body = { results: [ { provider_id: 8, provider_name: "Netflix", logo_path: "/netflix.jpg" } ] }
     stub = stub_request(:get, "https://api.themoviedb.org/3/watch/providers/movie")

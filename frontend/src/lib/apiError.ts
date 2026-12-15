@@ -37,3 +37,5 @@ export function getErrorMessage(error: Error, overrides: Record<number, string> 
   }
   return error.message
 }
+
+export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404
