@@ -50,6 +50,10 @@ module Tmdb
       get("movie/#{Integer(id)}", {}, 1.day)
     end
 
+    def movie_details(id)
+      get("movie/#{Integer(id)}", { append_to_response: "credits,release_dates,watch/providers" }, 1.day)
+    end
+
     private
       def original_language(language)
         return if language == "all"
