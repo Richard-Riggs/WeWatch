@@ -3,6 +3,7 @@ import { Fragment, useState, type ComponentType, type ReactNode } from 'react'
 import type { Movie, MovieDetails as Details } from '@/types/movie'
 import { isNotFound } from '@/lib/apiError'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
+import CastList from '@/components/movies/CastList'
 import MoviePoster from '@/components/movies/MoviePoster'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -65,6 +66,7 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
           )}
           <Director details={details} loading={loading} />
         </div>
+        <CastList cast={details?.cast} loading={loading} />
         {loadError}
       </div>
     </div>
