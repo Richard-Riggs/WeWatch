@@ -1,9 +1,11 @@
-import { StarIcon } from 'lucide-react'
+import { CircleAlertIcon, StarIcon } from 'lucide-react'
 import { Fragment, useState, type ComponentType, type ReactNode } from 'react'
 import type { Movie, MovieDetails as Details } from '@/types/movie'
+import { isNotFound } from '@/lib/apiError'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
 import MoviePoster from '@/components/movies/MoviePoster'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
 type TitleComponent = ComponentType<{ className?: string; children?: ReactNode }>
@@ -19,9 +21,22 @@ const titleColumnClassName = 'flex min-w-0 flex-1 flex-col gap-0.5 pt-20 md:gap-
 const posterClassName = 'w-24 shrink-0 md:w-40'
 
 export default function MovieDetails({ movieId, placeholder, Title }: Props) {
-  const { details } = useMovieDetails(movieId)
+  const { details, query } = useMovieDetails(movieId)
+  const loading = query.isPending
+  const failed = query.isError && !isNotFound(query.error)
+  const loadError = failed && (
+    <LoadError onRetry={() => query.refetch()} retrying={query.isFetching} />
+  )
   const movie = details ?? placeholder
-  if (!movie) return <HeaderSkeleton Title={Title} />
+
+  if (!movie) {
+    return (
+      <div>
+        <HeaderSkeleton Title={Title} loading={loading} />
+        {loadError && <div className="px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-8">{loadError}</div>}
+      </div>
+    )
+  }
 
   const year = movie.releaseDate.split('-')[0]
 
@@ -36,11 +51,11 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
         />
         <div className={titleColumnClassName}>
           <Title className="text-[22px] leading-tight font-bold md:text-3xl">{movie.title}</Title>
-          <MetaLine year={year} details={details} />
+          <MetaLine year={year} details={details} loading={loading} />
         </div>
       </div>
       <div className="flex flex-col gap-4.5 px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-8">
-        <Genres details={details} />
+        <Genres details={details} loading={loading} />
         <div>
           {details?.tagline && (
             <p className="mb-1.5 text-sm text-muted-foreground italic">{details.tagline}</p>
@@ -48,15 +63,18 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
           {movie.overview && (
             <p className="text-sm leading-relaxed md:text-[15px]">{movie.overview}</p>
           )}
-          <Director details={details} />
+          <Director details={details} loading={loading} />
         </div>
+        {loadError}
       </div>
     </div>
   )
 }
 
-function MetaLine({ year, details }: { year: string; details?: Details }) {
-  if (!details)
+type SectionProps = { details?: Details; loading: boolean }
+
+function MetaLine({ year, details, loading }: SectionProps & { year: string }) {
+  if (!details && loading)
     return (
       <>
         <Skeleton className="h-4 w-32" />
@@ -66,10 +84,10 @@ function MetaLine({ year, details }: { year: string; details?: Details }) {
 
   const parts = [
     { key: 'year', node: year },
-    { key: 'runtime', node: details.runtime && formatRuntime(details.runtime) },
+    { key: 'runtime', node: details?.runtime && formatRuntime(details.runtime) },
     {
       key: 'certification',
-      node: details.certification && (
+      node: details?.certification && (
         <Badge variant="outline" className="h-4 rounded-sm px-1 py-2 text-[11px]">
           {details.certification}
         </Badge>
@@ -87,7 +105,7 @@ function MetaLine({ year, details }: { year: string; details?: Details }) {
           </Fragment>
         ))}
       </div>
-      {details.voteAverage > 0 && (
+      {!!details?.voteAverage && (
         <div className="flex items-center gap-1 text-sm">
           <StarIcon className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
           <span className="sr-only">Rating</span>
@@ -98,7 +116,8 @@ function MetaLine({ year, details }: { year: string; details?: Details }) {
   )
 }
 
-function Genres({ details }: { details?: Details }) {
+function Genres({ details, loading }: SectionProps) {
+  if (!details && !loading) return null
   if (!details) {
     return (
       <div className="flex gap-1.5">
@@ -121,7 +140,8 @@ function Genres({ details }: { details?: Details }) {
   )
 }
 
-function Director({ details }: { details?: Details }) {
+function Director({ details, loading }: SectionProps) {
+  if (!details && !loading) return null
   if (!details) return <Skeleton className="mt-2.5 h-4 w-40" />
   if (!details.director) return null
 
@@ -132,18 +152,36 @@ function Director({ details }: { details?: Details }) {
   )
 }
 
-function HeaderSkeleton({ Title }: { Title: TitleComponent }) {
+function HeaderSkeleton({ Title, loading }: { Title: TitleComponent; loading: boolean }) {
   return (
     <div>
       <div className="h-49 bg-muted mask-b-from-35% md:h-75" />
       <div className={headerClassName}>
-        <Skeleton className={`${posterClassName} aspect-2/3`} />
+        <Skeleton className={`${posterClassName} aspect-2/3 ${loading ? '' : 'animate-none'}`} />
         <div className={titleColumnClassName}>
-          <Title className="sr-only">Loading movie</Title>
-          <Skeleton className="h-6 w-3/4 md:h-8" />
-          <Skeleton className="h-4 w-32" />
+          <Title className="sr-only">{loading ? 'Loading movie' : "Couldn't load movie"}</Title>
+          {loading && (
+            <>
+              <Skeleton className="h-6 w-3/4 md:h-8" />
+              <Skeleton className="h-4 w-32" />
+            </>
+          )}
         </div>
       </div>
+    </div>
+  )
+}
+
+function LoadError({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
+  return (
+    <div className="flex items-center gap-3 rounded-lg border p-4 text-sm">
+      <CircleAlertIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <p role="alert" className="flex-1">
+        Couldn't load details
+      </p>
+      <Button variant="outline" onClick={onRetry} disabled={retrying}>
+        Retry
+      </Button>
     </div>
   )
 }
