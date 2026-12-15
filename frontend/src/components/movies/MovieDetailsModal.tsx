@@ -34,10 +34,8 @@ export default function MovieDetailsModal({ movies }: Props) {
           className="top-[round(50%,1px)] flex max-h-[calc(100dvh-4rem)] translate-y-[round(-50%,1px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
         >
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {movie ? (
-              <MovieDetails movie={movie} Title={DialogTitle} />
-            ) : (
-              <DialogTitle className="p-8">Movie details</DialogTitle>
+            {shownId !== undefined && (
+              <MovieDetails movieId={shownId} placeholder={movie} Title={DialogTitle} />
             )}
           </div>
           <DialogClose className="absolute top-3.5 right-3.5 z-10 flex size-9 items-center justify-center rounded-full bg-black/50 text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -53,10 +51,8 @@ export default function MovieDetailsModal({ movies }: Props) {
     <Drawer open={isOpen} onOpenChange={handleOpenChange}>
       <DrawerContent className="[--drawer-content-height:calc(100dvh-96px)]">
         <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
-          {movie ? (
-            <MovieDetails movie={movie} Title={DrawerTitle} />
-          ) : (
-            <DrawerTitle className="p-4 pt-14">Movie details</DrawerTitle>
+          {shownId !== undefined && (
+            <MovieDetails movieId={shownId} placeholder={movie} Title={DrawerTitle} />
           )}
         </div>
         <DrawerSwipeHandle className="absolute inset-x-0 top-0 after:bg-white/55" />

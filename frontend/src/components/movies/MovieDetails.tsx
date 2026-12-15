@@ -1,27 +1,42 @@
-import { useState, type ComponentType, type ReactNode } from 'react'
-import type { Movie } from '@/types/movie'
+import { StarIcon } from 'lucide-react'
+import { Fragment, useState, type ComponentType, type ReactNode } from 'react'
+import type { Movie, MovieDetails as Details } from '@/types/movie'
+import { useMovieDetails } from '@/hooks/useMovieDetails'
 import MoviePoster from '@/components/movies/MoviePoster'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+
+type TitleComponent = ComponentType<{ className?: string; children?: ReactNode }>
 
 type Props = {
-  movie: Movie
-  Title: ComponentType<{ className?: string; children?: ReactNode }>
+  movieId: number
+  placeholder?: Movie
+  Title: TitleComponent
 }
 
-export default function MovieDetails({ movie, Title }: Props) {
+const headerClassName = 'relative -mt-18 flex items-start gap-3.5 px-4 md:-mt-30 md:gap-6 md:px-8'
+const titleColumnClassName = 'flex min-w-0 flex-1 flex-col gap-0.5 pt-20 md:gap-1 md:pt-32'
+const posterClassName = 'w-24 shrink-0 md:w-40'
+
+export default function MovieDetails({ movieId, placeholder, Title }: Props) {
+  const { details } = useMovieDetails(movieId)
+  const movie = details ?? placeholder
+  if (!movie) return <HeaderSkeleton Title={Title} />
+
   const year = movie.releaseDate.split('-')[0]
 
   return (
     <div>
       <MovieBackdrop backdropPath={movie.backdropPath} />
-      <div className="relative -mt-18 flex items-start gap-3.5 px-4 md:-mt-30 md:gap-6 md:px-8">
+      <div className={headerClassName}>
         <MoviePoster
           posterPath={movie.posterPath}
-          className="w-24 shrink-0 shadow-lg md:w-40"
+          className={`${posterClassName} shadow-lg`}
           sizes="(min-width:768px) 160px, 96px"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-20 md:gap-2.5 md:pt-32">
+        <div className={titleColumnClassName}>
           <Title className="text-[22px] leading-tight font-bold md:text-3xl">{movie.title}</Title>
-          {year && <div className="text-sm text-muted-foreground">{year}</div>}
+          <MetaLine year={year} details={details} />
         </div>
       </div>
       {movie.overview && (
@@ -31,6 +46,71 @@ export default function MovieDetails({ movie, Title }: Props) {
       )}
     </div>
   )
+}
+
+function MetaLine({ year, details }: { year: string; details?: Details }) {
+  if (!details)
+    return (
+      <>
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-4 w-16" />
+      </>
+    )
+
+  const parts = [
+    { key: 'year', node: year },
+    { key: 'runtime', node: details.runtime && formatRuntime(details.runtime) },
+    {
+      key: 'certification',
+      node: details.certification && (
+        <Badge variant="outline" className="h-4 rounded-sm px-1 py-2 text-[11px]">
+          {details.certification}
+        </Badge>
+      ),
+    },
+  ].filter((part) => part.node)
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+        {parts.map(({ key, node }, i) => (
+          <Fragment key={key}>
+            {i > 0 && <span aria-hidden="true">·</span>}
+            {node}
+          </Fragment>
+        ))}
+      </div>
+      {details.voteAverage > 0 && (
+        <div className="flex items-center gap-1 text-sm">
+          <StarIcon className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+          <span className="sr-only">Rating</span>
+          {details.voteAverage.toFixed(1)}
+        </div>
+      )}
+    </>
+  )
+}
+
+function HeaderSkeleton({ Title }: { Title: TitleComponent }) {
+  return (
+    <div>
+      <div className="h-49 bg-muted mask-b-from-35% md:h-75" />
+      <div className={headerClassName}>
+        <Skeleton className={`${posterClassName} aspect-2/3`} />
+        <div className={titleColumnClassName}>
+          <Title className="sr-only">Loading movie</Title>
+          <Skeleton className="h-6 w-3/4 md:h-8" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function formatRuntime(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return hours ? `${hours}h ${rest}m` : `${rest}m`
 }
 
 function MovieBackdrop({ backdropPath }: { backdropPath: string | null }) {
