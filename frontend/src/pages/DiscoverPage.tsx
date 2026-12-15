@@ -5,6 +5,7 @@ import { useInfiniteMovies } from '@/hooks/useInfiniteMovies'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import MovieFiltersBar from '@/components/movies/MovieFiltersBar'
 import DiscoverHeading from '@/components/movies/DiscoverHeading'
+import MovieDetailsModal from '@/components/movies/MovieDetailsModal'
 export default function DiscoverPage() {
   const { filters } = useMovieFilters()
   const { movies, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
@@ -23,6 +24,7 @@ export default function DiscoverPage() {
           Array.from({ length: 10 }, (_, i) => <MovieCardSkeleton key={`skeleton-${i}`} />)}
       </div>
       <div ref={sentinelRef} aria-hidden />
+      <MovieDetailsModal movies={movies} />
     </div>
   )
 }
