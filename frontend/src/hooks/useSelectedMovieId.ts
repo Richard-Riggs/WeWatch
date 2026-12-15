@@ -18,11 +18,18 @@ export function useSelectedMovieId() {
   const movieId = Number.isInteger(id) && id > 0 ? id : undefined
 
   const openDetails = (id: number) =>
-    setSearchParams((prev) => paramsWithMovie(prev, id), { state: { movieDetailsOpened: true } })
+    setSearchParams((prev) => paramsWithMovie(prev, id), {
+      state: { movieDetailsOpened: true },
+      preventScrollReset: true,
+    })
 
   const closeDetails = () => {
     if ((location.state as DetailsState)?.movieDetailsOpened) navigate(-1)
-    else setSearchParams((prev) => paramsWithMovie(prev, undefined), { replace: true })
+    else
+      setSearchParams((prev) => paramsWithMovie(prev, undefined), {
+        replace: true,
+        preventScrollReset: true,
+      })
   }
 
   return { movieId, openDetails, closeDetails }
