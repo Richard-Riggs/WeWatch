@@ -7,9 +7,10 @@ import { useNavigate } from 'react-router'
 import type { Movie } from '@/types/movie'
 import { MAX_MOVIES_PER_LIST, type MovieList } from '@/types/movieList'
 import ListPicker from '@/components/lists/ListPicker'
+import { Button } from '@/components/ui/button'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
-import { useIsMovieSaved } from '@/hooks/useIsMovieSaved'
+import { useMovieListCount } from '@/hooks/useMovieListCount'
 import { useSession } from '@/hooks/useSession'
 import { addMovieToList } from '@/hooks/useSetMovieOnList'
 import { movieListsQuery } from '@/queries/movieListsQuery'
@@ -33,14 +34,16 @@ import {
 import { toast } from '@/components/ui/toast'
 
 type Props = {
-  movie: Movie
+  movie: Pick<Movie, 'id' | 'title' | 'releaseDate'>
+  variant?: 'icon' | 'button'
   className?: string
 }
 
-export default function AddToListButton({ movie, className }: Props) {
+export default function AddToListButton({ movie, variant = 'icon', className }: Props) {
   const year = movie.releaseDate.split('-')[0]
   const heading = year ? `${movie.title} (${year})` : movie.title
-  const isSaved = useIsMovieSaved(movie.id)
+  const listCount = useMovieListCount(movie.id)
+  const isSaved = listCount > 0
   const { isAuthenticated } = useSession()
   const { loginPath } = useAuthLinks()
   const navigate = useNavigate()
@@ -81,7 +84,10 @@ export default function AddToListButton({ movie, className }: Props) {
     setIsOpen(open)
   }
 
-  const trigger = (
+  const isButton = variant === 'button'
+  const trigger = isButton ? (
+    <Button className={cn('h-11 w-full', className)} />
+  ) : (
     <button
       type="button"
       className={cn(
@@ -90,10 +96,17 @@ export default function AddToListButton({ movie, className }: Props) {
       )}
     />
   )
-  const triggerLabel = isSaved
-    ? `${movie.title} is on your lists. Edit lists`
-    : `Add ${movie.title} to a list`
-  const icon = (
+  const triggerLabel = isButton
+    ? undefined
+    : isSaved
+      ? `${movie.title} is on your lists. Edit lists`
+      : `Add ${movie.title} to a list`
+  const triggerContent = isButton ? (
+    <>
+      <Bookmark fill={isSaved ? 'currentColor' : 'none'} aria-hidden />
+      {isSaved ? `On ${listCount} list${listCount === 1 ? '' : 's'}` : 'Add to list'}
+    </>
+  ) : (
     <Bookmark className="size-5 icon-shadow" fill={isSaved ? 'currentColor' : 'none'} aria-hidden />
   )
 
@@ -101,9 +114,12 @@ export default function AddToListButton({ movie, className }: Props) {
     return (
       <Popover open={isOpen} onOpenChange={handleOpenChange}>
         <PopoverTrigger render={trigger} aria-label={triggerLabel}>
-          {icon}
+          {triggerContent}
         </PopoverTrigger>
-        <PopoverContent align="end" className="max-h-(--available-height) w-80 gap-0 p-0">
+        <PopoverContent
+          align={isButton ? 'start' : 'end'}
+          className="max-h-(--available-height) w-80 gap-0 p-0"
+        >
           <PopoverHeader className="border-b px-4 py-3">
             <PopoverTitle className="text-base font-semibold">Add to list</PopoverTitle>
             <PopoverDescription>{heading}</PopoverDescription>
@@ -117,7 +133,7 @@ export default function AddToListButton({ movie, className }: Props) {
   return (
     <Drawer showSwipeHandle open={isOpen} onOpenChange={handleOpenChange}>
       <DrawerTrigger render={trigger} aria-label={triggerLabel}>
-        {icon}
+        {triggerContent}
       </DrawerTrigger>
       <DrawerVirtualKeyboardProvider>
         <DrawerContent className="[--bleed:100dvh] [--drawer-content-height:auto]">

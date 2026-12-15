@@ -3,6 +3,7 @@ import { Fragment, useState, type ComponentType, type ReactNode } from 'react'
 import type { Movie, MovieDetails as Details } from '@/types/movie'
 import { isNotFound } from '@/lib/apiError'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
+import AddToListButton from '@/components/lists/AddToListButton'
 import CastList from '@/components/movies/CastList'
 import MoviePoster from '@/components/movies/MoviePoster'
 import StreamingProviders from '@/components/movies/StreamingProviders'
@@ -58,6 +59,7 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
       </div>
       <div className="flex flex-col gap-4.5 px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-8">
         <Genres details={details} loading={loading} />
+        <AddToListButton movie={movie} variant="button" className="md:h-10 md:w-fit md:px-4" />
         <div>
           {details?.tagline && (
             <p className="mb-1.5 text-sm text-muted-foreground italic">{details.tagline}</p>
