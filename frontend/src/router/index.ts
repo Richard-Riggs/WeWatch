@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router'
+import * as Sentry from '@sentry/react'
 import HomePage from '@/pages/HomePage'
 import AppLayout from '@/layouts/AppLayout'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -11,7 +12,9 @@ import FullPageLoader from '@/components/layout/FullPageLoader'
 import RootErrorBoundary from '@/components/layout/RootErrorBoundary'
 import DiscoverPage from '@/pages/DiscoverPage'
 
-export const router = createBrowserRouter([
+const sentryCreateBrowserRouter = Sentry.wrapCreateBrowserRouter(createBrowserRouter)
+
+export const router = sentryCreateBrowserRouter([
   {
     path: '/',
     Component: AppLayout,

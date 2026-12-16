@@ -1,5 +1,7 @@
+import './instrument'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import * as Sentry from '@sentry/react'
 import './index.css'
 import { router } from '@/router'
 import { RouterProvider } from 'react-router/dom'
@@ -10,7 +12,11 @@ import { Toaster } from '@/components/ui/toast'
 
 const root = document.getElementById('root')!
 
-createRoot(root).render(
+createRoot(root, {
+  onUncaughtError: Sentry.reactErrorHandler(),
+  onCaughtError: Sentry.reactErrorHandler(),
+  onRecoverableError: Sentry.reactErrorHandler(),
+}).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <Toaster>

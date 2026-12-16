@@ -74,6 +74,10 @@ volumes:
 builder:
   # Graviton (t4g) is ARM, same as Apple silicon, so images build natively without emulation.
   arch: arm64
+  args:
+    SENTRY_RELEASE: <%= `git rev-parse HEAD`.strip %>
+  secrets:
+    - SENTRY_AUTH_TOKEN
 
   # # Pass arguments and secrets to the Docker build process
   # args:
