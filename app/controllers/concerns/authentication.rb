@@ -23,6 +23,8 @@ module Authentication
 
     def resume_session
       Current.session ||= find_session_by_cookie
+      Sentry.set_user(id: Current.session.user_id) if Current.session
+      Current.session
     end
 
     def find_session_by_cookie
