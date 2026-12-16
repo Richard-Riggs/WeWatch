@@ -3,7 +3,7 @@ source "https://rubygems.org"
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.4"
 # Use postgresql as the database for Active Record
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
@@ -30,7 +30,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
 # gem "rack-cors"
@@ -49,11 +49,11 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-gem "faraday", "~> 2.15"
+gem "faraday", "~> 2.16"
 gem "faraday-retry", "~> 2.4"
 
 group :test do
-  gem "webmock", "~> 3.41", require: false
+  gem "webmock", "~> 5.1", require: false
 end
 
 gem "pundit", "~> 2.5"
