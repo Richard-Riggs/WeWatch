@@ -1,3 +1,6 @@
+import { useEffect } from 'react'
+import { isRouteErrorResponse, useRouteError } from 'react-router'
+import * as Sentry from '@sentry/react'
 import PageHeading from '@/components/layout/PageHeading'
 import { Button } from '@/components/ui/button'
 import Logo from '@/components/layout/Logo'
@@ -5,6 +8,12 @@ import AppBarShell from '@/components/layout/AppBarShell'
 import MainShell from '@/components/layout/MainShell'
 
 export default function RootErrorBoundary() {
+  const error = useRouteError()
+
+  useEffect(() => {
+    if (!isRouteErrorResponse(error)) Sentry.captureException(error)
+  }, [error])
+
   const errorMessage = navigator.onLine
     ? 'It looks like something went wrong. Such is life, eh?'
     : "It looks like you're offline. Come back after you've reconnected."
