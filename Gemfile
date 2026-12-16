@@ -57,3 +57,6 @@ group :test do
 end
 
 gem "pundit", "~> 2.5"
+
+gem "sentry-ruby", "~> 7.3"
+gem "sentry-rails", "~> 7.3"
