@@ -119,8 +119,11 @@ function MetaLine({ year, details, loading }: SectionProps & { year: string }) {
       {!!details?.voteAverage && (
         <div className="flex items-center gap-1 text-sm">
           <StarIcon className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-          <span className="sr-only">Rating</span>
+          <span className="sr-only">TMDB rating</span>
           {details.voteAverage.toFixed(1)}
+          <span className="pt-0.5 text-xs text-muted-foreground" aria-hidden="true">
+            TMDB
+          </span>
         </div>
       )}
     </>

@@ -1,6 +1,6 @@
 # WeWatch
 
-Find movies, build lists and vote on what to watch as a group.
+Find movies, build watchlists and vote on what to watch as a group.
 Rails 8.1 JSON API at the root, React + TypeScript SPA in `frontend/`.
 PostgreSQL also backs jobs, cache and Action Cable (no Redis).
 
@@ -33,6 +33,7 @@ and the Ruby version across `.ruby-version` and `Dockerfile`.
 - Make requests through `src/lib/api.ts`. It converts between snake_case and camelCase and handles CSRF.
 - TanStack Query options live in `src/queries/`; hooks in `src/hooks/` wrap them.
 - Protect routes with the middleware in `src/router/middleware/`.
+- `/` is the home page for everyone. Watchlists live at `/lists` and `/lists/:id`.
 - Discover filters live in the URL search params, not component state.
 - shadcn/ui is built on Base UI, not Radix: use the `render` prop, not `asChild`.
 - Dark theme only. Design for mobile first.
@@ -41,4 +42,5 @@ and the Ruby version across `.ruby-version` and `Dockerfile`.
 
 - **Party**: the live room people join. **Participant**: someone in it, including the host.
 - **Poll**: one decision inside a party. Use "vote" only as a verb.
+- **Watchlist**: a `MovieList` in UI copy. Code, routes and the API keep "list".
 - Parties and polls aren't built yet.

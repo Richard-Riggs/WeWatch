@@ -21,7 +21,7 @@ export default function ListPicker({ movieId }: Props) {
   if (!movieLists) {
     return query.isError ? (
       <div className="flex flex-col items-start gap-2 px-4 py-3">
-        <p className="text-muted-foreground">Couldn't load your lists</p>
+        <p className="text-muted-foreground">Couldn't load your watchlists</p>
         <Button variant="outline" size="sm" onClick={() => query.refetch()}>
           Retry
         </Button>
@@ -32,7 +32,7 @@ export default function ListPicker({ movieId }: Props) {
   }
 
   if (movieLists.length === 0) {
-    return <NewListForm movieId={movieId} label="Start your first list" />
+    return <NewListForm movieId={movieId} label="Start your first watchlist" />
   }
 
   return (
@@ -57,7 +57,7 @@ export default function ListPicker({ movieId }: Props) {
             onClick={() => setIsCreating(true)}
           >
             <Plus className="size-5" aria-hidden />
-            New list
+            New watchlist
           </Button>
         </div>
       )}

@@ -11,19 +11,20 @@ type CreatedMovieList = Omit<MovieList, 'posterPaths'> & { items: unknown[] }
 
 const { queryKey } = movieListsQuery
 
-export function useCreateMovieList(movieId: number) {
+export function useCreateMovieList(movieId?: number) {
   const queryClient = useQueryClient()
 
   return useMutation({
     // Validation errors (422) display in the form
-    meta: { errorToast: { title: "Couldn't create list", skipStatuses: [422] } },
-    mutationFn: async (input: CreateMovieListInput) =>
-      (await api.post<{ movieList: CreatedMovieList }>('/lists', input)).movieList,
-    onSuccess: async (createdList) => {
-      const list = { ...omit(createdList, ['items']), posterPaths: [] }
+    meta: { errorToast: { title: "Couldn't create watchlist", skipStatuses: [422] } },
+    mutationFn: async (input: CreateMovieListInput): Promise<MovieList> => {
+      const { movieList } = await api.post<{ movieList: CreatedMovieList }>('/lists', input)
+      return { ...omit(movieList, ['items']), posterPaths: [] }
+    },
+    onSuccess: async (list) => {
       await queryClient.cancelQueries({ queryKey })
       queryClient.setQueryData(queryKey, (lists) => lists && [list, ...lists])
-      addMovieToList(queryClient, list, movieId)
+      if (movieId !== undefined) addMovieToList(queryClient, list, movieId)
     },
   })
 }

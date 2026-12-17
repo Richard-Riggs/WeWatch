@@ -99,12 +99,12 @@ export default function AddToListButton({ movie, variant = 'icon', className }: 
   const triggerLabel = isButton
     ? undefined
     : isSaved
-      ? `${movie.title} is on your lists. Edit lists`
-      : `Add ${movie.title} to a list`
+      ? `${movie.title} is on your watchlists. Edit watchlists`
+      : `Add ${movie.title} to a watchlist`
   const triggerContent = isButton ? (
     <>
       <Bookmark fill={isSaved ? 'currentColor' : 'none'} aria-hidden />
-      {isSaved ? `On ${listCount} list${listCount === 1 ? '' : 's'}` : 'Add to list'}
+      {isSaved ? `On ${listCount} watchlist${listCount === 1 ? '' : 's'}` : 'Add to watchlist'}
     </>
   ) : (
     <Bookmark className="size-5 icon-shadow" fill={isSaved ? 'currentColor' : 'none'} aria-hidden />
@@ -121,7 +121,7 @@ export default function AddToListButton({ movie, variant = 'icon', className }: 
           className="max-h-(--available-height) w-80 gap-0 p-0"
         >
           <PopoverHeader className="border-b px-4 py-3">
-            <PopoverTitle className="text-base font-semibold">Add to list</PopoverTitle>
+            <PopoverTitle className="text-base font-semibold">Add to watchlist</PopoverTitle>
             <PopoverDescription>{heading}</PopoverDescription>
           </PopoverHeader>
           <ListPicker movieId={movie.id} />
@@ -138,7 +138,7 @@ export default function AddToListButton({ movie, variant = 'icon', className }: 
       <DrawerVirtualKeyboardProvider>
         <DrawerContent className="[--bleed:100dvh] [--drawer-content-height:auto]">
           <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
-            <DrawerTitle className="text-lg font-semibold">Add to list</DrawerTitle>
+            <DrawerTitle className="text-lg font-semibold">Add to watchlist</DrawerTitle>
             <DrawerDescription>{heading}</DrawerDescription>
           </DrawerHeader>
           <div className="flex min-h-0 flex-col pb-[max(env(safe-area-inset-bottom),var(--drawer-keyboard-inset,0px))] transition-[padding-bottom] duration-250 ease-[cubic-bezier(0.32,0.72,0,1)]">
