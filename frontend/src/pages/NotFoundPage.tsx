@@ -5,7 +5,7 @@ export default function NotFoundPage() {
   return (
     <div className="flex flex-col items-center gap-6">
       <PageHeading
-        className="mt-[6vh] md:mt-[12vh]"
+        variant="hero"
         title="Nothing to see here!"
         description="The page you requested could not be found."
       />

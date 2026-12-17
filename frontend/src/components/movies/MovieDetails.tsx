@@ -65,8 +65,16 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
         <Genres details={details} loading={loading} />
         <AddToListButton movie={movie} variant="button" className="md:h-10 md:w-fit md:px-4" />
         <div>
-          {details?.tagline && (
+          {details?.tagline ? (
             <p className="mb-1.5 text-sm text-muted-foreground italic">{details.tagline}</p>
+          ) : (
+            !details &&
+            loading && (
+              <p className="mb-1.5 text-sm" aria-hidden="true">
+                <Skeleton className="inline-block h-3.5 w-1/2 align-middle" />
+                {'​'}
+              </p>
+            )
           )}
           {movie.overview && (
             <p className="text-sm leading-relaxed md:text-[15px]">{movie.overview}</p>
@@ -156,7 +164,14 @@ function Genres({ details, loading }: SectionProps) {
 
 function Director({ details, loading }: SectionProps) {
   if (!details && !loading) return null
-  if (!details) return <Skeleton className="mt-2.5 h-4 w-40" />
+  if (!details) {
+    return (
+      <p className="mt-2.5 text-[13px]" aria-hidden="true">
+        <Skeleton className="inline-block h-3.5 w-40 align-middle" />
+        {'​'}
+      </p>
+    )
+  }
   if (!details.director) return null
 
   return (

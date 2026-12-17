@@ -20,7 +20,7 @@ export default function YourLists() {
   return (
     <div className="mx-auto flex max-w-240 flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <PageHeading title="Your watchlists" className="text-left" />
+        <PageHeading title="Your watchlists" />
         {movieLists?.length !== 0 && (
           <Button onClick={() => setIsCreating(true)}>
             <Plus data-icon="inline-start" />

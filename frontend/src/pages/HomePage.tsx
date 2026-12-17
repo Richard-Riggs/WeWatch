@@ -11,10 +11,7 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-6">
-      <PageHeading
-        title="WeWatch"
-        description="Find movies, build watchlists and vote on what to watch together."
-      />
+      <PageHeading variant="hero" title="WeWatch" description="Find something to watch together." />
       {isAuthenticated ? (
         <div className="flex gap-3">
           <Link to="/lists" className={buttonVariants({ size: 'lg' })}>

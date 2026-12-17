@@ -22,7 +22,7 @@ export default function LoginPage() {
       <PageHeading
         title="Welcome back"
         description="Let's find something to watch"
-        className="mt-[6vh] md:mt-[12vh]"
+        variant="hero"
       />
       <Form onFormSubmit={handleSubmit}>
         <Card className="mx-auto max-w-sm [--card-spacing:--spacing(5)]">

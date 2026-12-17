@@ -43,7 +43,7 @@ export default function ListPage() {
             <PageHeading
               title={movieList.name}
               description={`${movieList.movieCount} of ${MAX_MOVIES_PER_LIST} movies`}
-              className="min-w-0 text-left"
+              className="min-w-0"
             />
             <ListActionsMenu
               list={movieList}

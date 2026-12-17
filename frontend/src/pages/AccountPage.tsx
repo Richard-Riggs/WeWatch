@@ -17,7 +17,7 @@ export default function AccountPage() {
   if (!user) return null
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-6">
-      <PageHeading title="Account" className="text-left" />
+      <PageHeading title="Account" />
       <Card>
         <CardHeader>
           <CardTitle>Email address</CardTitle>
