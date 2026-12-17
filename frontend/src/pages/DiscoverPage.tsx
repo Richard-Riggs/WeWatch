@@ -6,6 +6,8 @@ import { useMovieFilters } from '@/hooks/useMovieFilters'
 import MovieFiltersBar from '@/components/movies/MovieFiltersBar'
 import DiscoverHeading from '@/components/movies/DiscoverHeading'
 import MovieDetailsModal from '@/components/movies/MovieDetailsModal'
+import MovieGrid from '@/components/movies/MovieGrid'
+import AddToListButton from '@/components/lists/AddToListButton'
 export default function DiscoverPage() {
   const { filters } = useMovieFilters()
   const { movies, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
@@ -18,11 +20,18 @@ export default function DiscoverPage() {
     <div>
       <MovieFiltersBar />
       <DiscoverHeading />
-      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-        {movies && movies.map((movie) => <MovieCard key={`movie-${movie.id}`} movie={movie} />)}
+      <MovieGrid className="mt-2">
+        {movies &&
+          movies.map((movie) => (
+            <MovieCard
+              key={`movie-${movie.id}`}
+              movie={movie}
+              action={<AddToListButton movie={movie} />}
+            />
+          ))}
         {(isPending || isFetchingNextPage) &&
           Array.from({ length: 10 }, (_, i) => <MovieCardSkeleton key={`skeleton-${i}`} />)}
-      </div>
+      </MovieGrid>
       <div ref={sentinelRef} aria-hidden />
       <MovieDetailsModal movies={movies} />
     </div>

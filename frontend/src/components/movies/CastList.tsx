@@ -9,6 +9,10 @@ type Props = {
 }
 
 const photoClassName = 'mx-auto size-15 rounded-full md:size-18'
+// On mobile names can wrap, so they always take two lines to keep the row's height steady
+const nameClassName =
+  'mt-1.5 text-xs leading-snug font-medium max-md:line-clamp-2 max-md:min-h-[2lh] md:mt-2 md:truncate md:text-[13px]'
+const characterClassName = 'hidden truncate text-xs text-muted-foreground md:block'
 
 export default function CastList({ cast, loading }: Props) {
   if (!cast?.length && !loading) return null
@@ -24,9 +28,20 @@ export default function CastList({ cast, loading }: Props) {
                 {cast
                   ? cast.map((member) => <CastItem key={member.id} member={member} />)
                   : Array.from({ length: 6 }, (_, i) => (
-                      <li key={i} className="w-18 shrink-0 md:w-auto">
+                      <li
+                        key={i}
+                        className="w-18 shrink-0 text-center md:w-auto"
+                        aria-hidden="true"
+                      >
                         <Skeleton className={photoClassName} />
-                        <Skeleton className="mx-auto mt-2 h-3 w-14" />
+                        <div className={nameClassName}>
+                          <Skeleton className="inline-block h-3 w-14 align-middle" />
+                          {'\u200b'}
+                        </div>
+                        <div className={characterClassName}>
+                          <Skeleton className="inline-block h-2.5 w-12 align-middle" />
+                          {'\u200b'}
+                        </div>
                       </li>
                     ))}
               </ul>
@@ -42,14 +57,8 @@ function CastItem({ member }: { member: CastMember }) {
   return (
     <li className="w-18 shrink-0 text-center md:w-auto">
       <CastPhoto member={member} />
-      <div className="mt-1.5 text-xs leading-snug font-medium md:mt-2 md:truncate md:text-[13px]">
-        {member.name}
-      </div>
-      {member.character && (
-        <div className="hidden truncate text-xs text-muted-foreground md:block">
-          {member.character}
-        </div>
-      )}
+      <div className={nameClassName}>{member.name}</div>
+      {member.character && <div className={characterClassName}>{member.character}</div>}
     </li>
   )
 }

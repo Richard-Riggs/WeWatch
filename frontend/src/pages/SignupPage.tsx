@@ -22,11 +22,7 @@ export default function SignupPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeading
-        title="Join WeWatch"
-        description="Movie night starts here"
-        className="mt-[6vh] md:mt-[12vh]"
-      />
+      <PageHeading title="Join WeWatch" description="Movie night starts here" variant="hero" />
       <Form onFormSubmit={handleSubmit} errors={fieldErrors}>
         <Card className="mx-auto max-w-sm [--card-spacing:--spacing(5)]">
           <CardContent>

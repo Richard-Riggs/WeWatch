@@ -27,6 +27,21 @@ class Api::MovieListsControllerTest < ActionDispatch::IntegrationTest
     assert_equal([ movies(:dune).poster_path ], lists.first["poster_paths"])
   end
 
+  test "index returns every poster path in order, with nil for missing posters" do
+    added = 5.times.map do |i|
+      Movie.create!(tmdb_id: 1000 + i, details: { title: "Movie #{i}", poster_path: i == 2 ? nil : "/poster#{i}.jpg" })
+    end
+    added.each_with_index do |movie, i|
+      @list.movie_list_items.create!(movie:, created_at: (i + 1).minutes.from_now)
+    end
+
+    get api_movie_lists_path, as: :json
+
+    poster_paths = response.parsed_body["movie_lists"].first["poster_paths"]
+    expected = [ movies(:dune).poster_path, "/poster0.jpg", "/poster1.jpg", nil, "/poster3.jpg", "/poster4.jpg" ]
+    assert_equal(expected, poster_paths)
+  end
+
   test "index returns when a movie was last added to the list" do
     movie_list_items(:one).update!(created_at: 2.days.ago)
     arrival = Movie.create!(tmdb_id: 329865, details: { title: "Arrival" })

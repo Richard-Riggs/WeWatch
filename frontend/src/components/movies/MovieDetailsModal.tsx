@@ -28,18 +28,29 @@ export default function MovieDetailsModal({ movies }: Props) {
   const movie = movies?.find((m) => m.id === shownId)
   const { query } = useMovieDetails(shownId)
   const notFound = isNotFound(query.error)
-  const isOpen = movieId !== undefined
-  const handleOpenChange = (open: boolean) => !open && closeDetails()
+  // Close straight away, but change the URL only once the close animation ends,
+  // so the page's re-render doesn't stall the animation
+  const [closingId, setClosingId] = useState<number>()
+  if (movieId === undefined && closingId !== undefined) setClosingId(undefined)
+  const isOpen = movieId !== undefined && movieId !== closingId
+  const close = () => setClosingId(movieId)
+  const handleOpenChange = (open: boolean) => !open && close()
+  const handleOpenChangeComplete = (open: boolean) =>
+    !open && movieId !== undefined && closeDetails()
 
   if (isDesktop) {
     return (
-      <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <Dialog
+        open={isOpen}
+        onOpenChange={handleOpenChange}
+        onOpenChangeComplete={handleOpenChangeComplete}
+      >
         <DialogContent
           showCloseButton={false}
           className={`top-[round(50%,1px)] flex max-h-[calc(100dvh-4rem)] translate-y-[round(-50%,1px)] flex-col gap-0 overflow-hidden p-0 shadow-xl/20 ${notFound ? 'sm:max-w-sm' : 'sm:max-w-3xl'}`}
         >
           {notFound ? (
-            <NotFound Title={DialogTitle} onClose={closeDetails} />
+            <NotFound Title={DialogTitle} onClose={close} />
           ) : (
             <>
               <div className="min-h-0 flex-1 overflow-y-auto">
@@ -59,7 +70,11 @@ export default function MovieDetailsModal({ movies }: Props) {
   }
 
   return (
-    <Drawer open={isOpen} onOpenChange={handleOpenChange}>
+    <Drawer
+      open={isOpen}
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={handleOpenChangeComplete}
+    >
       <DrawerContent
         className={
           notFound
@@ -68,7 +83,7 @@ export default function MovieDetailsModal({ movies }: Props) {
         }
       >
         {notFound ? (
-          <NotFound Title={DrawerTitle} onClose={closeDetails} />
+          <NotFound Title={DrawerTitle} onClose={close} />
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
             {shownId !== undefined && (

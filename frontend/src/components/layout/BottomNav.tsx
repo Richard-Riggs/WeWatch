@@ -1,5 +1,5 @@
-import { NavLink } from 'react-router'
 import { accountNavItem, mainNavItems } from '@/components/layout/navItems'
+import NavItemLink from '@/components/layout/NavItemLink'
 
 export default function BottomNav() {
   // Signed out, the app bar shows "Log in" instead of an Account tab.
@@ -11,15 +11,15 @@ export default function BottomNav() {
       aria-label="Main"
     >
       <ul className="flex h-bottom-nav">
-        {navItems.map(({ to, label, icon: Icon }) => (
-          <li key={to} className="flex flex-1">
-            <NavLink
-              to={to}
+        {navItems.map((item) => (
+          <li key={item.to} className="flex flex-1">
+            <NavItemLink
+              item={item}
               className="flex w-full flex-col items-center justify-center gap-1 text-xs text-muted-foreground aria-[current=page]:text-foreground"
             >
-              <Icon className="size-5" />
-              <span>{label}</span>
-            </NavLink>
+              <item.icon className="size-5" />
+              <span>{item.label}</span>
+            </NavItemLink>
           </li>
         ))}
       </ul>

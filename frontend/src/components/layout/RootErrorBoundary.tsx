@@ -24,11 +24,7 @@ export default function RootErrorBoundary() {
         <Logo />
       </AppBarShell>
       <MainShell>
-        <PageHeading
-          className="mt-[6vh] md:mt-[12vh]"
-          title="Oh dear."
-          description={errorMessage}
-        />
+        <PageHeading variant="hero" title="Oh dear." description={errorMessage} />
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button className="w-full sm:w-auto" onClick={() => window.location.reload()}>
             Try again

@@ -20,7 +20,7 @@ export default function MoviePoster({
   return (
     <div
       className={cn(
-        'aspect-2/3 overflow-hidden rounded-md bg-muted outline-1 -outline-offset-1 outline-foreground/10 transition-[outline-color] hover:outline-foreground/30',
+        'aspect-2/3 overflow-hidden rounded-md bg-muted outline-1 -outline-offset-1 outline-foreground/10 transition-[outline-color]',
         className
       )}
     >
