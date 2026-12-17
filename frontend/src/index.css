@@ -144,6 +144,13 @@
 ::view-transition-group(*) {
   animation-duration: 200ms;
 }
+
+/* Prevents nav bar from being covered during page transitions */
+::view-transition-group(app-bar),
+::view-transition-group(bottom-nav) {
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
