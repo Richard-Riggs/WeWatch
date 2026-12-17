@@ -52,6 +52,7 @@ function setMovieOnListOptions(queryClient: QueryClient, list: ListRef) {
         ? api.post(`/lists/${list.id}/items`, { tmdbId: movieId })
         : api.delete(`/lists/${list.id}/items/${movieId}`),
     onMutate: async ({ movieId, isOnList }) => {
+      // Update cache on both the index query and the details/show query.
       await queryClient.cancelQueries({ queryKey })
       applyToCache(movieId, isOnList)
       const previousDetail = queryClient.getQueryData(detailKey)

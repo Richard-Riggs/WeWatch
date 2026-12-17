@@ -51,7 +51,9 @@ export default function ListPage() {
           {movieList.movieCount >= MAX_MOVIES_PER_LIST && (
             <p className="text-sm text-muted-foreground">This watchlist is full</p>
           )}
-          {movieList.items.length === 0 ? (
+          {query.isPlaceholderData && movieList.movieCount > 0 ? (
+            <MovieGridSkeleton count={movieList.movieCount} />
+          ) : movieList.items.length === 0 ? (
             <ListPageEmpty />
           ) : (
             <>
@@ -96,11 +98,17 @@ function ListPageSkeleton() {
     <>
       <Skeleton className="h-8 w-48 xl:h-12" />
       <Skeleton className="h-4 w-28" />
-      <MovieGrid className="mt-4">
-        {Array.from({ length: 6 }, (_, i) => (
-          <MovieCardSkeleton key={i} />
-        ))}
-      </MovieGrid>
+      <MovieGridSkeleton count={6} />
     </>
+  )
+}
+
+function MovieGridSkeleton({ count }: { count: number }) {
+  return (
+    <MovieGrid className="mt-4">
+      {Array.from({ length: count }, (_, i) => (
+        <MovieCardSkeleton key={i} />
+      ))}
+    </MovieGrid>
   )
 }
