@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import PageHeading from '@/components/layout/PageHeading'
+import Wordmark from '@/components/layout/Wordmark'
 import { buttonVariants } from '@/components/ui/button'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
 import { useSession } from '@/hooks/useSession'
@@ -11,7 +12,13 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-6">
-      <PageHeading variant="hero" title="WeWatch" description="Find something to watch together." />
+      <PageHeading
+        variant="hero"
+        title={
+          <Wordmark className="mb-4 inline-block text-6xl font-light tracking-normal md:text-7xl" />
+        }
+        description="Find something to watch together."
+      />
       {isAuthenticated ? (
         <div className="flex gap-3">
           <Link to="/lists" className={buttonVariants({ size: 'lg' })}>

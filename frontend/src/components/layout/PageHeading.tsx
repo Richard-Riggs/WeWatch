@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
 
@@ -12,7 +13,7 @@ const pageHeadingVariants = cva('flex flex-col gap-1 xl:gap-4', {
 })
 
 type Props = VariantProps<typeof pageHeadingVariants> & {
-  title: string
+  title: ReactNode
   description?: string
   className?: string
 }
