@@ -19,7 +19,7 @@ export default function MovieCard({ movie, action }: Props) {
         onClick={() => openDetails(movie.id)}
         className="block w-full rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <MoviePoster posterPath={movie.posterPath} />
+        <MoviePoster className="hover:outline-foreground/30" posterPath={movie.posterPath} />
         <div className="mt-2 truncate text-sm">{movie.title}</div>
         <div className="text-xs text-muted-foreground">{movie.releaseDate?.split('-')[0]}</div>
       </button>

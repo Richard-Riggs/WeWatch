@@ -1,3 +1,4 @@
+import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { ChevronLeft, Plus } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import LoadError from '@/components/layout/LoadError'
@@ -11,14 +12,18 @@ import MovieGrid from '@/components/movies/MovieGrid'
 import { buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
+import { useAnimatedHeight } from '@/hooks/useAnimatedHeight'
 import { useMovieList } from '@/hooks/useMovieList'
 import { isNotFound } from '@/lib/apiError'
+import { gridAnimation } from '@/lib/gridAnimation'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { cn } from 'cn'
 import { MAX_MOVIES_PER_LIST } from '@/types/movieList'
 
 export default function ListPage() {
   const navigate = useNavigate()
+  const [gridRef] = useAutoAnimate<HTMLDivElement>(gridAnimation)
+  const heightRef = useAnimatedHeight()
   const { movieList, query } = useMovieList(Number(useParams().id))
 
   if (isNotFound(query.error)) return <NotFoundPage />
@@ -57,15 +62,17 @@ export default function ListPage() {
             <ListPageEmpty />
           ) : (
             <>
-              <MovieGrid className="mt-4">
-                {movieList.items.map((item) => (
-                  <MovieCard
-                    key={item.id}
-                    movie={item.movie}
-                    action={<RemoveFromListButton list={movieList} movie={item.movie} />}
-                  />
-                ))}
-              </MovieGrid>
+              <div ref={heightRef} className="mt-4">
+                <MovieGrid ref={gridRef}>
+                  {movieList.items.map((item) => (
+                    <MovieCard
+                      key={item.id}
+                      movie={item.movie}
+                      action={<RemoveFromListButton list={movieList} movie={item.movie} />}
+                    />
+                  ))}
+                </MovieGrid>
+              </div>
               <Link
                 to="/discover"
                 className={cn(
