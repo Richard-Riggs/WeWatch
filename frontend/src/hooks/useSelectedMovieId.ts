@@ -1,6 +1,8 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import type { Movie } from '@/types/movie'
 
-type DetailsState = { movieDetailsOpened?: boolean } | null
+// The clicked movie rides along in history state, so the details can show it while they load
+type DetailsState = { movieDetailsOpened?: boolean; movie?: Movie } | null
 
 const paramsWithMovie = (prev: URLSearchParams, id: number | undefined) => {
   const params = new URLSearchParams(prev)
@@ -16,15 +18,17 @@ export function useSelectedMovieId() {
 
   const id = Number(searchParams.get('movie'))
   const movieId = Number.isInteger(id) && id > 0 ? id : undefined
+  const state = location.state as DetailsState
+  const movie = state?.movie?.id === movieId ? state?.movie : undefined
 
-  const openDetails = (id: number) =>
-    setSearchParams((prev) => paramsWithMovie(prev, id), {
-      state: { movieDetailsOpened: true },
+  const openDetails = (movie: Movie) =>
+    setSearchParams((prev) => paramsWithMovie(prev, movie.id), {
+      state: { movieDetailsOpened: true, movie } satisfies DetailsState,
       preventScrollReset: true,
     })
 
   const closeDetails = () => {
-    if ((location.state as DetailsState)?.movieDetailsOpened) navigate(-1)
+    if (state?.movieDetailsOpened) navigate(-1)
     else
       setSearchParams((prev) => paramsWithMovie(prev, undefined), {
         replace: true,
@@ -32,5 +36,5 @@ export function useSelectedMovieId() {
       })
   }
 
-  return { movieId, openDetails, closeDetails }
+  return { movieId, movie, openDetails, closeDetails }
 }

@@ -1,6 +1,5 @@
 import { FilmIcon, XIcon } from 'lucide-react'
 import { useState, type ComponentType, type ReactNode } from 'react'
-import type { Movie } from '@/types/movie'
 import { isNotFound } from '@/lib/apiError'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
@@ -16,17 +15,13 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer'
 
-type Props = {
-  movies?: Movie[]
-}
-
-export default function MovieDetailsModal({ movies }: Props) {
-  const { movieId, closeDetails } = useSelectedMovieId()
+export default function MovieDetailsModal() {
+  const { movieId, movie, closeDetails } = useSelectedMovieId()
   const isDesktop = useBreakpoint('md')
-  const [shownId, setShownId] = useState(movieId)
-  if (movieId !== undefined && movieId !== shownId) setShownId(movieId)
-  const movie = movies?.find((m) => m.id === shownId)
-  const { query } = useMovieDetails(shownId)
+  // Keeps showing the last movie while the modal animates closed
+  const [shown, setShown] = useState({ id: movieId, movie })
+  if (movieId !== undefined && movieId !== shown.id) setShown({ id: movieId, movie })
+  const { query } = useMovieDetails(shown.id)
   const notFound = isNotFound(query.error)
   // Close straight away, but change the URL only once the close animation ends,
   // so the page's re-render doesn't stall the animation
@@ -54,8 +49,8 @@ export default function MovieDetailsModal({ movies }: Props) {
           ) : (
             <>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                {shownId !== undefined && (
-                  <MovieDetails movieId={shownId} placeholder={movie} Title={DialogTitle} />
+                {shown.id !== undefined && (
+                  <MovieDetails movieId={shown.id} placeholder={shown.movie} Title={DialogTitle} />
                 )}
               </div>
               <DialogClose className="absolute top-3.5 right-3.5 z-10 flex size-9 items-center justify-center rounded-full bg-black/50 text-white outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -86,8 +81,8 @@ export default function MovieDetailsModal({ movies }: Props) {
           <NotFound Title={DrawerTitle} onClose={close} />
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">
-            {shownId !== undefined && (
-              <MovieDetails movieId={shownId} placeholder={movie} Title={DrawerTitle} />
+            {shown.id !== undefined && (
+              <MovieDetails movieId={shown.id} placeholder={shown.movie} Title={DrawerTitle} />
             )}
           </div>
         )}

@@ -3,14 +3,14 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import LoadError from '@/components/layout/LoadError'
 import PageHeading from '@/components/layout/PageHeading'
-import ListCard, { ListCardSkeleton } from '@/components/lists/ListCard'
+import ListRow, { ListRowSkeleton } from '@/components/lists/ListRow'
 import ListNameDialog from '@/components/lists/ListNameDialog'
 import NewListForm from '@/components/lists/NewListForm'
 import YourListsEmpty from '@/components/lists/YourListsEmpty'
 import { Button } from '@/components/ui/button'
 import { useMovieLists } from '@/hooks/useMovieLists'
 
-const gridClassName = 'grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(260px,1fr))]'
+const listClassName = '-my-4 divide-y'
 
 export default function YourLists() {
   const { movieLists, query } = useMovieLists()
@@ -18,7 +18,7 @@ export default function YourLists() {
   const navigate = useNavigate()
 
   return (
-    <div className="mx-auto flex max-w-240 flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <PageHeading title="Your watchlists" />
         {movieLists?.length !== 0 && (
@@ -31,10 +31,10 @@ export default function YourLists() {
       {movieLists?.length === 0 ? (
         <YourListsEmpty onCreate={() => setIsCreating(true)} />
       ) : movieLists ? (
-        <ul className={gridClassName}>
+        <ul className={listClassName}>
           {movieLists.map((list) => (
             <li key={list.id}>
-              <ListCard list={list} />
+              <ListRow list={list} />
             </li>
           ))}
         </ul>
@@ -45,10 +45,10 @@ export default function YourLists() {
           retrying={query.isFetching}
         />
       ) : (
-        <ul className={gridClassName}>
+        <ul className={listClassName}>
           {Array.from({ length: 3 }, (_, i) => (
             <li key={i}>
-              <ListCardSkeleton />
+              <ListRowSkeleton />
             </li>
           ))}
         </ul>

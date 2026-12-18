@@ -14,7 +14,7 @@ import { cn } from 'cn'
 import { Form } from '@base-ui/react'
 import { blurActiveElement, dismissKeyboardOnSwipe, preventFocusScrollOnTouch } from '@/lib/dom'
 import { activeFilterCount, type MovieFilters } from '@/queries/moviesQuery'
-import GenreScroller from '@/components/movies/GenreScroller'
+import HorizontalScroller from '@/components/layout/HorizontalScroller'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
 
@@ -105,9 +105,9 @@ export default function MovieFiltersBar() {
             )}
             inert={isSearch}
           >
-            <GenreScroller>
+            <HorizontalScroller className="-m-1 flex-1" viewportClassName="p-1">
               <GenreToggleGroup value={filters.genreIds ?? []} onValueChange={handleGenresChange} />
-            </GenreScroller>
+            </HorizontalScroller>
 
             <MovieFiltersSheet
               trigger={
