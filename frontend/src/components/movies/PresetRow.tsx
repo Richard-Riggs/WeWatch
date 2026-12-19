@@ -10,7 +10,7 @@ import { filtersToSearchParams } from '@/lib/movieFilterParams'
 export default function PresetRow({ preset }: { preset: DiscoverPreset }) {
   const { query } = useInfiniteMovies(preset.filters)
   const movies = query.data?.pages[0].results
-  const to = `/discover?${filtersToSearchParams(preset.filters)}`
+  const to = { pathname: '/discover', search: filtersToSearchParams(preset.filters).toString() }
 
   return (
     <section className="flex flex-col gap-3">
