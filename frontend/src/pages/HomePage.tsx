@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import PageHeading from '@/components/layout/PageHeading'
 import Wordmark from '@/components/layout/Wordmark'
+import PresetRow from '@/components/movies/PresetRow'
 import { buttonVariants } from '@/components/ui/button'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
 import { useSession } from '@/hooks/useSession'
+import { discoverPresets } from '@/lib/discoverPresets'
 
 export default function HomePage() {
   const { isPending, isAuthenticated } = useSession()
@@ -11,28 +13,33 @@ export default function HomePage() {
   if (isPending) return null
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center gap-6">
-      <PageHeading
-        variant="hero"
-        title={
-          <Wordmark className="mb-4 inline-block text-6xl font-light tracking-normal md:text-7xl" />
-        }
-        description="Find something to watch together."
-      />
-      {isAuthenticated ? (
-        <div className="flex gap-3">
-          <Link to="/lists" className={buttonVariants({ size: 'lg' })}>
-            Your watchlists
+    <div className="flex flex-col gap-8">
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-6">
+        <PageHeading
+          variant="hero"
+          title={
+            <Wordmark className="mb-4 inline-block text-6xl font-light tracking-normal md:text-7xl" />
+          }
+          description="Find something to watch together."
+        />
+        {isAuthenticated ? (
+          <div className="flex gap-3">
+            <Link to="/lists" className={buttonVariants({ size: 'lg' })}>
+              Your watchlists
+            </Link>
+            <Link to="/discover" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+              Discover
+            </Link>
+          </div>
+        ) : (
+          <Link to={loginPath} className={buttonVariants({ size: 'lg' })}>
+            Log in
           </Link>
-          <Link to="/discover" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
-            Discover
-          </Link>
-        </div>
-      ) : (
-        <Link to={loginPath} className={buttonVariants({ size: 'lg' })}>
-          Log in
-        </Link>
-      )}
+        )}
+      </div>
+      {discoverPresets.map((preset) => (
+        <PresetRow key={preset.title} preset={preset} />
+      ))}
     </div>
   )
 }
