@@ -21,10 +21,13 @@ export default function PresetRow({ preset }: { preset: DiscoverPreset }) {
         </Link>
       </h2>
       {movies && (
-        <HorizontalScroller>
+        <HorizontalScroller
+          className="@container -mx-4 [--cols:2.3] [--scroller-fade:0px] [--w:calc((100cqw-(var(--cols)+0.7)*--spacing(3))/var(--cols))] sm:[--cols:3.3] md:mx-0 md:[--cols:4.3] md:[--scroller-fade:--spacing(4)] lg:[--cols:5.3] xl:[--cols:6.3]"
+          viewportClassName="snap-x snap-mandatory scroll-pl-[calc(var(--w)*0.15+--spacing(3))] px-4 md:px-0"
+        >
           <ul className="flex gap-3">
             {movies.map((movie) => (
-              <li key={movie.id} className="w-32 shrink-0 md:w-40">
+              <li key={movie.id} className="w-(--w) shrink-0 snap-start">
                 <MovieCard movie={movie} action={<AddToListButton movie={movie} />} />
               </li>
             ))}

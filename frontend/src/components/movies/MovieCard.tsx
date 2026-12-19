@@ -20,7 +20,7 @@ export default function MovieCard({ movie, action }: Props) {
         className="block w-full rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <MoviePoster className="hover:outline-foreground/30" posterPath={movie.posterPath} />
-        <div className="mt-2 truncate text-sm">{movie.title}</div>
+        <div className="mt-2 line-clamp-2 text-sm">{movie.title}</div>
         <div className="text-xs text-muted-foreground">{movie.releaseDate.split('-')[0]}</div>
       </button>
       {action && <div className="absolute top-0 right-0">{action}</div>}

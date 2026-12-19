@@ -20,8 +20,9 @@ export default function HorizontalScroller({ children, className, viewportClassN
 
   return (
     <ScrollArea.Root className={cn('group/scroller relative min-w-0', className)}>
+      {/* Set --scroller-fade on the root to override the fade width */}
       {/* Masking the viewport itself makes iOS Safari drop the content during view transitions */}
-      <div className="scroll-fade-x transition-[--scroll-fade-s,--scroll-fade-e] duration-200 [--fade:--spacing(10)] group-data-overflow-x-end/scroller:[--scroll-fade-e:var(--fade)] group-data-overflow-x-start/scroller:[--scroll-fade-s:var(--fade)] pointer-fine:[--fade:--spacing(18)]">
+      <div className="scroll-fade-x transition-[--scroll-fade-s,--scroll-fade-e] duration-200 [--fade:var(--scroller-fade,--spacing(10))] group-data-overflow-x-end/scroller:[--scroll-fade-e:var(--fade)] group-data-overflow-x-start/scroller:[--scroll-fade-s:var(--fade)] pointer-fine:[--fade:var(--scroller-fade,--spacing(18))]">
         <ScrollArea.Viewport
           ref={viewportRef}
           tabIndex={-1}
