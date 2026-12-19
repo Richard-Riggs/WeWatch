@@ -10,7 +10,7 @@
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
 ARG RUBY_VERSION=4.0.10
 # Make sure NODE_VERSION matches the Node version in mise.toml
-ARG NODE_VERSION=26.13.0
+ARG NODE_VERSION=26.15.1
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
 # Rails app lives here
