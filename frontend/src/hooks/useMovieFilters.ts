@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router'
 import { isMovieSort, type MovieFilters } from '@/queries/moviesQuery'
+import { filtersToSearchParams } from '@/lib/movieFilterParams'
 import { isMovieLanguage } from '@/lib/movieLanguages'
 
 const parseIds = (values: string[]) =>
@@ -21,15 +22,7 @@ export function useMovieFilters() {
     sort: isMovieSort(sort) ? sort : undefined,
   }
 
-  const setFilters = ({ genreIds, language, providerIds, query, sort }: MovieFilters) => {
-    const params = new URLSearchParams()
-    if (genreIds?.length) params.set('genres', genreIds.join(','))
-    if (language) params.set('language', language)
-    if (providerIds?.length) params.set('services', providerIds.join(','))
-    if (query) params.set('q', query)
-    if (sort) params.set('sort', sort)
-    setSearchParams(params)
-  }
+  const setFilters = (filters: MovieFilters) => setSearchParams(filtersToSearchParams(filters))
 
   return { filters, setFilters }
 }
