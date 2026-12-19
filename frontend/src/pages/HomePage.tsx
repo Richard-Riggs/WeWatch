@@ -14,10 +14,11 @@ export default function HomePage() {
   if (isPending) return null
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-6">
+    <div className="flex flex-col gap-6 md:gap-8">
+      <div className="mx-auto mb-[4vh] flex max-w-lg flex-col items-center gap-6">
         <PageHeading
           variant="hero"
+          className="mt-[4vh] md:mt-[6vh]"
           title={
             <Wordmark className="mb-4 inline-block text-6xl font-light tracking-normal md:text-7xl" />
           }
