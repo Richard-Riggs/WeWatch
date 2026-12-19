@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button'
 
 type Props = {
   children: React.ReactNode
+  className?: string
+  viewportClassName?: string
 }
 
-export default function GenreScroller({ children }: Props) {
+export default function HorizontalScroller({ children, className, viewportClassName }: Props) {
   const viewportRef = useRef<HTMLDivElement>(null)
 
   const scroll = (direction: -1 | 1) => {
@@ -17,13 +19,14 @@ export default function GenreScroller({ children }: Props) {
   }
 
   return (
-    <ScrollArea.Root className="group/scroller relative -m-1 min-w-0 flex-1">
-      {/* Masking the viewport itself makes iOS Safari drop the chips during view transitions */}
-      <div className="scroll-fade-x transition-[--scroll-fade-s,--scroll-fade-e] duration-200 [--fade:--spacing(10)] group-data-overflow-x-end/scroller:[--scroll-fade-e:var(--fade)] group-data-overflow-x-start/scroller:[--scroll-fade-s:var(--fade)] pointer-fine:[--fade:--spacing(18)]">
+    <ScrollArea.Root className={cn('group/scroller relative min-w-0', className)}>
+      {/* Set --scroller-fade on the root to override the fade width */}
+      {/* Masking the viewport itself makes iOS Safari drop the content during view transitions */}
+      <div className="scroll-fade-x transition-[--scroll-fade-s,--scroll-fade-e] duration-200 [--fade:var(--scroller-fade,--spacing(10))] group-data-overflow-x-end/scroller:[--scroll-fade-e:var(--fade)] group-data-overflow-x-start/scroller:[--scroll-fade-s:var(--fade)] pointer-fine:[--fade:var(--scroller-fade,--spacing(18))]">
         <ScrollArea.Viewport
           ref={viewportRef}
           tabIndex={-1}
-          className="p-1 motion-safe:scroll-smooth"
+          className={cn('motion-safe:scroll-smooth', viewportClassName)}
         >
           <ScrollArea.Content>{children}</ScrollArea.Content>
         </ScrollArea.Viewport>
@@ -44,7 +47,7 @@ export default function GenreScroller({ children }: Props) {
   )
 }
 
-// Mouse only: keyboards and screen readers can already reach every chip.
+// Mouse only: keyboards and screen readers can already reach the content.
 function ScrollButton({ className, ...props }: React.ComponentProps<typeof Button>) {
   return (
     <Button

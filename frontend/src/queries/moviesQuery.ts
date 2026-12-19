@@ -26,9 +26,17 @@ export type MoviesResponse = {
   totalResults: number
 }
 
+// Ensures that filters with genreId: [] and genreId: underfined use same cache key (provided they
+// are otherwise identical).
+const filtersKey = ({ genreIds, providerIds, ...rest }: MovieFilters): MovieFilters => ({
+  ...rest,
+  genreIds: genreIds?.length ? genreIds : undefined,
+  providerIds: providerIds?.length ? providerIds : undefined,
+})
+
 export const moviesInfiniteQuery = (filters: MovieFilters) => {
   return infiniteQueryOptions({
-    queryKey: ['movies', 'infinite', filters],
+    queryKey: ['movies', 'infinite', filtersKey(filters)],
     queryFn: ({ pageParam }) => api.get<MoviesResponse>(`/movies`, { ...filters, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last) => {

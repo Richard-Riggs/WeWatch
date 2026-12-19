@@ -95,7 +95,7 @@ export default function ListPage() {
       ) : (
         <ListPageSkeleton />
       )}
-      <MovieDetailsModal movies={movieList?.items.map((item) => item.movie)} />
+      <MovieDetailsModal />
     </div>
   )
 }

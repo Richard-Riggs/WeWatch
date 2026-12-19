@@ -33,7 +33,7 @@ export default function DiscoverPage() {
           Array.from({ length: 10 }, (_, i) => <MovieCardSkeleton key={`skeleton-${i}`} />)}
       </MovieGrid>
       <div ref={sentinelRef} aria-hidden />
-      <MovieDetailsModal movies={movies} />
+      <MovieDetailsModal />
     </div>
   )
 }
