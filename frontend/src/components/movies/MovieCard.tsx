@@ -33,6 +33,7 @@ export function MovieCardSkeleton() {
     <div>
       <Skeleton className="aspect-2/3" />
       <Skeleton className="mt-2 h-4" />
+      <Skeleton className="mt-1 h-4 w-3/4" />
       <Skeleton className="mt-1 h-3 w-15" />
     </div>
   )
