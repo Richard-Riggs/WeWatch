@@ -1,5 +1,5 @@
-import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router'
+import { ArrowRight, ChevronRight } from 'lucide-react'
+import { Link, type To } from 'react-router'
 import HorizontalScroller from '@/components/layout/HorizontalScroller'
 import AddToListButton from '@/components/lists/AddToListButton'
 import MovieCard from '@/components/movies/MovieCard'
@@ -31,9 +31,25 @@ export default function PresetRow({ preset }: { preset: DiscoverPreset }) {
                 <MovieCard movie={movie} action={<AddToListButton movie={movie} />} />
               </li>
             ))}
+            <li className="w-(--w) shrink-0 snap-start">
+              <SeeAllTile to={to} title={preset.title} />
+            </li>
           </ul>
         </HorizontalScroller>
       )}
     </section>
+  )
+}
+
+function SeeAllTile({ to, title }: { to: To; title: string }) {
+  return (
+    <Link
+      to={to}
+      aria-label={`See all ${title}`}
+      className="flex aspect-2/3 items-center justify-center gap-1 rounded-md border border-dashed border-foreground/20 text-sm text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+    >
+      See all
+      <ArrowRight className="size-4" />
+    </Link>
   )
 }
