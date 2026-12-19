@@ -1,19 +1,24 @@
 import { ArrowRight, ChevronRight } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, type To } from 'react-router'
 import HorizontalScroller from '@/components/layout/HorizontalScroller'
 import AddToListButton from '@/components/lists/AddToListButton'
 import MovieCard, { MovieCardSkeleton } from '@/components/movies/MovieCard'
 import { useInfiniteMovies } from '@/hooks/useInfiniteMovies'
+import { useOnVisible } from '@/hooks/useOnVisible'
 import type { DiscoverPreset } from '@/lib/discoverPresets'
 import { filtersToSearchParams } from '@/lib/movieFilterParams'
 
 export default function PresetRow({ preset }: { preset: DiscoverPreset }) {
-  const { query } = useInfiniteMovies(preset.filters)
+  const ref = useRef<HTMLElement>(null)
+  const [visible, setVisible] = useState(false)
+  useOnVisible(ref, () => setVisible(true), { enabled: !visible })
+  const { query } = useInfiniteMovies(preset.filters, { enabled: visible })
   const movies = query.data?.pages[0].results
   const to = { pathname: '/discover', search: filtersToSearchParams(preset.filters).toString() }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section ref={ref} className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">
         <Link to={to} className="inline-flex items-center gap-1">
           {preset.title}
