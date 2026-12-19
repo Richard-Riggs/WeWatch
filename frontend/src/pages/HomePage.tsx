@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import PageHeading from '@/components/layout/PageHeading'
 import Wordmark from '@/components/layout/Wordmark'
+import MovieDetailsModal from '@/components/movies/MovieDetailsModal'
 import PresetRow from '@/components/movies/PresetRow'
 import { buttonVariants } from '@/components/ui/button'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
@@ -40,6 +41,7 @@ export default function HomePage() {
       {discoverPresets.map((preset) => (
         <PresetRow key={preset.title} preset={preset} />
       ))}
+      <MovieDetailsModal />
     </div>
   )
 }
