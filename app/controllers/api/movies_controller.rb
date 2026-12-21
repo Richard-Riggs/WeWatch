@@ -13,7 +13,8 @@ class Api::MoviesController < ApplicationController
         genre_ids: params[:genre_ids],
         sort: params[:sort],
         language: params[:language],
-        provider_ids: params[:provider_ids]
+        provider_ids: params[:provider_ids],
+        tags: params[:tags]
       )
     else
       @movies_response = client.search(page: page, query: params[:query])

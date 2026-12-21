@@ -21,10 +21,11 @@ module Tmdb
       end
     end
 
-    def discover(page:, genre_ids: [], sort: nil, language: nil, provider_ids: [])
+    def discover(page:, genre_ids: [], sort: nil, language: nil, provider_ids: [], tags: [])
       params = {
         page:,
         with_genres: Array(genre_ids).join("|").presence,
+        with_keywords: Tags.keyword_query(tags),
         with_original_language: original_language(language)
       }.merge(
         watch_provider_params(provider_ids),

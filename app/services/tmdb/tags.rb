@@ -103,6 +103,10 @@ module Tmdb
       return if tags.empty?
       return tags.first[:keyword_ids].join("|") if tags.one?
 
+      # TMDB doesn't support using AND (,) and OR (|) in the same keyword query, which means we can't do something like
+      # "(123|456),789". So to avoid running and merging multiple queries in these scenarios (which could get messy and
+      # would likely require reworking pagination), we just grab the first ID from each array. Alternatively we could
+      # just restrict the user to filtering on only 1 tag at a time, but I consider this solution to be preferable.
       tags.map { |tag| tag[:keyword_ids].first }.join(",")
     end
 
