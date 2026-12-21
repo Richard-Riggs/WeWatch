@@ -65,6 +65,7 @@ export default function MovieFiltersSheet({ trigger }: Props) {
       language: draft.language,
       providerIds: draft.providerIds,
       sort: draft.sort,
+      tags: draft.tags,
     })
     setOpen(false)
   }

@@ -9,6 +9,15 @@ const parseIds = (values: string[]) =>
     .filter(Boolean)
     .map(Number)
 
+const parseSlugs = (values: string[]) => [
+  ...new Set(
+    values
+      .flatMap((value) => value.split(','))
+      .map((slug) => slug.trim())
+      .filter(Boolean)
+  ),
+]
+
 export function useMovieFilters() {
   const [searchParams, setSearchParams] = useSearchParams()
   const sort = searchParams.get('sort')
@@ -20,6 +29,7 @@ export function useMovieFilters() {
     providerIds: parseIds(searchParams.getAll('services')),
     query: searchParams.get('q') ?? undefined,
     sort: isMovieSort(sort) ? sort : undefined,
+    tags: parseSlugs(searchParams.getAll('tags')).slice(0, 3),
   }
 
   const setFilters = (filters: MovieFilters) => setSearchParams(filtersToSearchParams(filters))
