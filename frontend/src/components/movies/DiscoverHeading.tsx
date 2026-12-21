@@ -1,6 +1,7 @@
-import { Languages } from 'lucide-react'
+import { Languages, Tag } from 'lucide-react'
 import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
+import { useTags } from '@/hooks/useTags'
 import { useWatchProviders } from '@/hooks/useWatchProviders'
 import RemovableBadge from '@/components/movies/RemovableBadge'
 import ServiceLogo from '@/components/movies/ServiceLogo'
@@ -32,11 +33,15 @@ function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
 function DiscoverSubtitle() {
   const { filters, setFilters } = useMovieFilters()
   const { watchProviders } = useWatchProviders()
+  const { tags } = useTags()
   if (filters.query) return null
 
   const services = (watchProviders ?? []).filter(({ id }) => filters.providerIds?.includes(id))
   const language = movieLanguages.find(({ code }) => code === filters.language)
-  const badgeCount = services.length + (language ? 1 : 0)
+  const selectedTags = (filters.tags ?? []).flatMap(
+    (slug) => tags?.find((tag) => tag.slug === slug) ?? []
+  )
+  const badgeCount = selectedTags.length + services.length + (language ? 1 : 0)
   if (badgeCount === 0) return null
 
   const removeService = (id: number) =>
@@ -44,11 +49,21 @@ function DiscoverSubtitle() {
       ...filters,
       providerIds: filters.providerIds?.filter((providerId) => providerId !== id),
     })
+  const removeTag = (slug: string) =>
+    setFilters({ ...filters, tags: filters.tags?.filter((tagSlug) => tagSlug !== slug) })
   const removeLanguage = () => setFilters({ ...filters, language: undefined })
-  const clearAll = () => setFilters({ ...filters, providerIds: [], language: undefined })
+  const clearAll = () => setFilters({ ...filters, providerIds: [], language: undefined, tags: [] })
 
   return (
     <div className="mt-1.5 mb-3 flex flex-wrap gap-1.5">
+      {selectedTags.map(({ slug, label }) => (
+        <RemovableBadge
+          key={slug}
+          label={label}
+          icon={<Tag data-icon="inline-start" aria-hidden />}
+          onRemove={() => removeTag(slug)}
+        />
+      ))}
       {services.map(({ id, name, logoPath }) => (
         <RemovableBadge
           key={id}
