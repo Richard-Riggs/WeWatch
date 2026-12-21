@@ -16,10 +16,13 @@ const groupTags = (tags: Tag[]) =>
 type Props = {
   value: string[]
   onValueChange: (slugs: string[]) => void
+  query?: string
 }
 
-export default function TagChipGroups({ value, onValueChange }: Props) {
+export default function TagChipGroups({ value, onValueChange, query = '' }: Props) {
   const { tags = [] } = useTags()
+  const term = query.trim().toLowerCase()
+  const visible = tags.filter((tag) => tag.label.toLowerCase().includes(term))
 
   const handleGroupChange = (groupSlugs: string[], next: string[]) => {
     const kept = value.filter((slug) => !groupSlugs.includes(slug) || next.includes(slug))
@@ -27,9 +30,13 @@ export default function TagChipGroups({ value, onValueChange }: Props) {
     onValueChange([...kept, ...added])
   }
 
+  if (tags.length > 0 && visible.length === 0) {
+    return <p className="text-sm text-muted-foreground">No tags match</p>
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      {groupTags(tags).map(({ group, tags }) => {
+      {groupTags(visible).map(({ group, tags }) => {
         const groupSlugs = tags.map((tag) => tag.slug)
         return (
           <div key={group}>

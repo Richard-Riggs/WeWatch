@@ -1,6 +1,13 @@
+import { Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { Button } from '@/components/ui/button'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '@/components/ui/input-group'
 import {
   Drawer,
   DrawerContent,
@@ -28,8 +35,41 @@ type Props = {
 export default function TagPicker({ value, onValueChange, trigger }: Props) {
   const isDesktop = useBreakpoint('md')
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
 
-  const body = <TagChipGroups value={value} onValueChange={onValueChange} />
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) setQuery('')
+    setOpen(nextOpen)
+  }
+
+  const search = (
+    <InputGroup>
+      <InputGroupAddon>
+        <Search aria-hidden />
+      </InputGroupAddon>
+      <InputGroupInput
+        type="search"
+        placeholder="Search tags"
+        aria-label="Search tags"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        className="[&::-webkit-search-cancel-button]:appearance-none"
+      />
+      {query && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton
+            size="icon-sm"
+            aria-label="Clear search"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setQuery('')}
+          >
+            <X />
+          </InputGroupButton>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
+  )
+  const body = <TagChipGroups value={value} onValueChange={onValueChange} query={query} />
   const done = (
     <Button size="lg" className="flex-1" onClick={() => setOpen(false)}>
       Done
@@ -38,11 +78,12 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
 
   if (isDesktop) {
     return (
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetTrigger render={trigger} />
         <SheetContent className="duration-300 data-ending-style:opacity-100 data-starting-style:opacity-100 data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full">
-          <SheetHeader className="border-b">
+          <SheetHeader className="gap-2 border-b">
             <SheetTitle className="text-xl font-semibold">Tags</SheetTitle>
+            {search}
           </SheetHeader>
           <div className="overflow-y-auto px-4">{body}</div>
           <SheetFooter className="flex-row border-t pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
@@ -54,11 +95,12 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
   }
 
   return (
-    <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
+    <Drawer showSwipeHandle open={open} onOpenChange={handleOpenChange}>
       <DrawerTrigger render={trigger} />
-      <DrawerContent className="[--bleed:100dvh]">
+      <DrawerContent className="[--bleed:100dvh] [--drawer-content-height:var(--drawer-content-max-height)]">
         <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
           <DrawerTitle className="text-lg font-semibold">Tags</DrawerTitle>
+          {search}
         </DrawerHeader>
         <div className="min-h-0 overflow-y-auto p-4">{body}</div>
         <DrawerFooter className="flex-row border-t pt-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">

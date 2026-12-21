@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus, Tag } from 'lucide-react'
 import { useTags } from '@/hooks/useTags'
 import { Button } from '@/components/ui/button'
 import RemovableBadge from '@/components/movies/RemovableBadge'
@@ -19,7 +19,8 @@ export default function TagField({ value, onValueChange }: Props) {
         <RemovableBadge
           key={slug}
           label={label}
-          className="h-8 rounded-lg border-input pl-2.5 text-sm"
+          icon={<Tag data-icon="inline-start" className="ml-1" aria-hidden />}
+          className="h-8 rounded-lg text-sm"
           onRemove={() => onValueChange(value.filter((tagSlug) => tagSlug !== slug))}
         />
       ))}
