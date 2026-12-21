@@ -1,0 +1,70 @@
+import { useState } from 'react'
+import { useBreakpoint } from '@/hooks/useBreakpoint'
+import { Button } from '@/components/ui/button'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer'
+import {
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+import TagChipGroups from '@/components/movies/TagChipGroups'
+
+type Props = {
+  value: string[]
+  onValueChange: (slugs: string[]) => void
+  trigger: React.ReactElement
+}
+
+export default function TagPicker({ value, onValueChange, trigger }: Props) {
+  const isDesktop = useBreakpoint('md')
+  const [open, setOpen] = useState(false)
+
+  const body = <TagChipGroups value={value} onValueChange={onValueChange} />
+  const done = (
+    <Button size="lg" className="flex-1" onClick={() => setOpen(false)}>
+      Done
+    </Button>
+  )
+
+  if (isDesktop) {
+    return (
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger render={trigger} />
+        <SheetContent className="duration-300 data-ending-style:opacity-100 data-starting-style:opacity-100 data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full">
+          <SheetHeader className="border-b">
+            <SheetTitle className="text-xl font-semibold">Tags</SheetTitle>
+          </SheetHeader>
+          <div className="overflow-y-auto px-4">{body}</div>
+          <SheetFooter className="flex-row border-t pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
+            {done}
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    )
+  }
+
+  return (
+    <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
+      <DrawerTrigger render={trigger} />
+      <DrawerContent className="[--bleed:100dvh]">
+        <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
+          <DrawerTitle className="text-lg font-semibold">Tags</DrawerTitle>
+        </DrawerHeader>
+        <div className="min-h-0 overflow-y-auto p-4">{body}</div>
+        <DrawerFooter className="flex-row border-t pt-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
+          {done}
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  )
+}

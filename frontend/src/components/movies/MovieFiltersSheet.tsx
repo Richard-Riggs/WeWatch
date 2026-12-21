@@ -25,6 +25,7 @@ import {
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import GenreToggleGroup, { chipClassName } from '@/components/movies/GenreToggleGroup'
 import ServiceToggleGroup from '@/components/movies/ServiceToggleGroup'
+import TagField from '@/components/movies/TagField'
 import { movieLanguages } from '@/lib/movieLanguages'
 
 const sortOptions: { value: MovieSort; label: string }[] = [
@@ -72,6 +73,11 @@ export default function MovieFiltersSheet({ trigger }: Props) {
 
   const fields = (
     <>
+      <FieldSet>
+        <FieldLegend>Tags</FieldLegend>
+        <TagField value={draft.tags ?? []} onValueChange={(tags) => setDraft({ ...draft, tags })} />
+      </FieldSet>
+
       <FieldSet>
         <FieldLegend>Sort by</FieldLegend>
         <ToggleGroup
