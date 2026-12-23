@@ -11,6 +11,7 @@ import {
 import {
   Drawer,
   DrawerContent,
+  DrawerDescription,
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
@@ -19,12 +20,13 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import TagChipGroups from '@/components/movies/TagChipGroups'
+import TagChipGroups, { MAX_TAGS } from '@/components/movies/TagChipGroups'
 
 type Props = {
   value: string[]
@@ -43,7 +45,7 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
   }
 
   const search = (
-    <InputGroup>
+    <InputGroup className="mt-1 mb-4">
       <InputGroupAddon>
         <Search aria-hidden />
       </InputGroupAddon>
@@ -83,9 +85,12 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
         <SheetContent className="duration-300 data-ending-style:opacity-100 data-starting-style:opacity-100 data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full">
           <SheetHeader className="gap-2 border-b">
             <SheetTitle className="text-xl font-semibold">Tags</SheetTitle>
-            {search}
+            <SheetDescription>Choose up to {MAX_TAGS}</SheetDescription>
           </SheetHeader>
-          <div className="overflow-y-auto px-4">{body}</div>
+          <div className="overflow-y-auto px-4">
+            {search}
+            {body}
+          </div>
           <SheetFooter className="flex-row border-t pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
             {done}
           </SheetFooter>
@@ -100,6 +105,7 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
       <DrawerContent className="[--bleed:100dvh] [--drawer-content-height:var(--drawer-content-max-height)]">
         <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
           <DrawerTitle className="text-lg font-semibold">Tags</DrawerTitle>
+          <DrawerDescription>Choose up to {MAX_TAGS}</DrawerDescription>
           {search}
         </DrawerHeader>
         <div className="min-h-0 overflow-y-auto p-4">{body}</div>

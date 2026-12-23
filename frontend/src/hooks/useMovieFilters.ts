@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router'
 import { isMovieSort, type MovieFilters } from '@/queries/moviesQuery'
 import { filtersToSearchParams } from '@/lib/movieFilterParams'
 import { isMovieLanguage } from '@/lib/movieLanguages'
+import { MAX_TAGS } from '@/components/movies/TagChipGroups'
 
 const parseIds = (values: string[]) =>
   values
@@ -29,7 +30,7 @@ export function useMovieFilters() {
     providerIds: parseIds(searchParams.getAll('services')),
     query: searchParams.get('q') ?? undefined,
     sort: isMovieSort(sort) ? sort : undefined,
-    tags: parseSlugs(searchParams.getAll('tags')).slice(0, 3),
+    tags: parseSlugs(searchParams.getAll('tags')).slice(0, MAX_TAGS),
   }
 
   const setFilters = (filters: MovieFilters) => setSearchParams(filtersToSearchParams(filters))

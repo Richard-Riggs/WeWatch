@@ -3,6 +3,8 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { chipClassName } from '@/components/movies/GenreToggleGroup'
 import type { Tag } from '@/types/tag'
 
+export const MAX_TAGS = 3
+
 type TagGroup = { group: string; tags: Tag[] }
 
 const groupTags = (tags: Tag[]) =>
@@ -23,6 +25,7 @@ export default function TagChipGroups({ value, onValueChange, query = '' }: Prop
   const { tags = [] } = useTags()
   const term = query.trim().toLowerCase()
   const visible = tags.filter((tag) => tag.label.toLowerCase().includes(term))
+  const atMax = value.length >= MAX_TAGS
 
   const handleGroupChange = (groupSlugs: string[], next: string[]) => {
     const kept = value.filter((slug) => !groupSlugs.includes(slug) || next.includes(slug))
@@ -50,7 +53,12 @@ export default function TagChipGroups({ value, onValueChange, query = '' }: Prop
               className="flex-wrap"
             >
               {tags.map((tag) => (
-                <ToggleGroupItem key={tag.slug} value={tag.slug} className={chipClassName}>
+                <ToggleGroupItem
+                  key={tag.slug}
+                  value={tag.slug}
+                  disabled={atMax && !value.includes(tag.slug)}
+                  className={chipClassName}
+                >
                   {tag.label}
                 </ToggleGroupItem>
               ))}
