@@ -15,8 +15,6 @@ import { Form } from '@base-ui/react'
 import { blurActiveElement, dismissKeyboardOnSwipe, preventFocusScrollOnTouch } from '@/lib/dom'
 import { movieSortLabels } from '@/lib/movieSorts'
 import { activeFilterCount, type MovieFilters } from '@/queries/moviesQuery'
-import HorizontalScroller from '@/components/layout/HorizontalScroller'
-import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
 import SortMenu from '@/components/movies/SortMenu'
 
@@ -88,10 +86,6 @@ export default function MovieFiltersBar() {
     setFilters({ query: searchVal })
   }
 
-  const handleGenresChange = (genreIds: number[]) => {
-    setFilters({ ...filters, query: undefined, genreIds })
-  }
-
   return (
     <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-background/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:-mx-3 xl:rounded-b-xl xl:border-t-0 xl:px-3">
       <div className="flex items-center gap-2">
@@ -103,15 +97,11 @@ export default function MovieFiltersBar() {
         >
           <div
             className={cn(
-              '-m-1 flex min-w-0 items-center gap-2 overflow-hidden p-1 transition-opacity duration-300 motion-reduce:transition-none',
+              '-m-1 flex min-w-0 items-center justify-end gap-2 overflow-hidden p-1 transition-opacity duration-300 motion-reduce:transition-none',
               isSearch && 'opacity-0'
             )}
             inert={isSearch}
           >
-            <HorizontalScroller className="-m-1 flex-1" viewportClassName="p-1">
-              <GenreToggleGroup value={filters.genreIds ?? []} onValueChange={handleGenresChange} />
-            </HorizontalScroller>
-
             <SortMenu
               trigger={
                 <Button
