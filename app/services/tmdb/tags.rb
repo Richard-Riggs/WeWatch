@@ -73,7 +73,6 @@ module Tmdb
       { slug: "cyberpunk", label: "Cyberpunk", group: "Genre style", keyword_ids: [ 12190 ] },
       { slug: "period-dramas", label: "Period dramas", group: "Genre style", keyword_ids: [ 15060, 12995 ] },
       { slug: "stop-motion", label: "Stop motion", group: "Format", keyword_ids: [ 10121 ] },
-      { slug: "adult-animation", label: "Adult animation", group: "Format", keyword_ids: [ 161919 ] },
       { slug: "anime", label: "Anime", group: "Format", keyword_ids: [ 210024 ] },
       { slug: "black-and-white", label: "Black and white", group: "Format", keyword_ids: [ 12999 ] },
       { slug: "silent-films", label: "Silent films", group: "Format", keyword_ids: [ 154802 ] },

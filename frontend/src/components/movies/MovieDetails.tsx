@@ -157,7 +157,12 @@ function Tags({ details }: { details?: Details }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {details.tags.map(({ slug, label }) => (
-        <Badge key={slug} variant="outline" className="h-7" render={<Link to={tagPath(slug)} />}>
+        <Badge
+          key={slug}
+          variant="outline"
+          className="h-7 [a]:hover:text-foreground"
+          render={<Link to={tagPath(slug)} />}
+        >
           <TagIcon data-icon="inline-start" aria-hidden />
           {label}
         </Badge>

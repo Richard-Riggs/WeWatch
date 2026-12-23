@@ -44,6 +44,9 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
     setOpen(nextOpen)
   }
 
+  const count = value.length
+  const hint =
+    count > 0 ? `${count} selected${count >= MAX_TAGS ? ' (max)' : ''}` : `Choose up to ${MAX_TAGS}`
   const search = (
     <InputGroup className="mt-1 mb-4">
       <InputGroupAddon>
@@ -72,10 +75,15 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
     </InputGroup>
   )
   const body = <TagChipGroups value={value} onValueChange={onValueChange} query={query} />
-  const done = (
-    <Button size="lg" className="flex-1" onClick={() => setOpen(false)}>
-      Done
-    </Button>
+  const actions = (
+    <>
+      <Button variant="outline" size="lg" className="flex-1" onClick={() => onValueChange([])}>
+        Reset
+      </Button>
+      <Button size="lg" className="flex-1" onClick={() => setOpen(false)}>
+        Done
+      </Button>
+    </>
   )
 
   if (isDesktop) {
@@ -85,14 +93,14 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
         <SheetContent className="duration-300 data-ending-style:opacity-100 data-starting-style:opacity-100 data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full">
           <SheetHeader className="gap-2 border-b">
             <SheetTitle className="text-xl font-semibold">Tags</SheetTitle>
-            <SheetDescription>Choose up to {MAX_TAGS}</SheetDescription>
+            <SheetDescription>{hint}</SheetDescription>
           </SheetHeader>
           <div className="overflow-y-auto px-4">
             {search}
             {body}
           </div>
           <SheetFooter className="flex-row border-t pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
-            {done}
+            {actions}
           </SheetFooter>
         </SheetContent>
       </Sheet>
@@ -105,14 +113,14 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
       <DrawerContent className="[--bleed:100dvh] [--drawer-content-height:var(--drawer-content-max-height)]">
         <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
           <DrawerTitle className="text-lg font-semibold">Tags</DrawerTitle>
-          <DrawerDescription>Choose up to {MAX_TAGS}</DrawerDescription>
+          <DrawerDescription>{hint}</DrawerDescription>
         </DrawerHeader>
         <div className="min-h-0 overflow-y-auto p-4">
           {search}
           {body}
         </div>
         <DrawerFooter className="flex-row border-t pt-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
-          {done}
+          {actions}
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
