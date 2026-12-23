@@ -14,6 +14,7 @@ Rails.application.routes.draw do
     resources :genres, only: :index
     resources :watch_providers, only: :index
     resources :tags, only: :index
+    resources :discover_presets, only: :index
     resources :movie_lists, path: "lists", only: %i[index show create update destroy] do
       resources :items, controller: "movie_list_items", only: %i[create destroy], param: :tmdb_id
     end
