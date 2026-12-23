@@ -1,4 +1,4 @@
-import { Languages, Tag } from 'lucide-react'
+import { Clapperboard, Languages, Tag } from 'lucide-react'
 import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useTags } from '@/hooks/useTags'
@@ -28,18 +28,23 @@ function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
 
 function DiscoverSubtitle() {
   const { filters, setFilters } = useMovieFilters()
+  const { genres } = useGenres()
   const { watchProviders } = useWatchProviders()
   const { tags } = useTags()
   if (filters.query) return null
 
+  const selectedGenres = (genres ?? []).filter(({ id }) => filters.genreIds?.includes(id))
   const services = (watchProviders ?? []).filter(({ id }) => filters.providerIds?.includes(id))
   const language = movieLanguages.find(({ code }) => code === filters.language)
   const selectedTags = (filters.tags ?? []).flatMap(
     (slug) => tags?.find((tag) => tag.slug === slug) ?? []
   )
-  const badgeCount = selectedTags.length + services.length + (language ? 1 : 0)
+  const badgeCount =
+    selectedGenres.length + selectedTags.length + services.length + (language ? 1 : 0)
   if (badgeCount === 0) return null
 
+  const removeGenre = (id: number) =>
+    setFilters({ ...filters, genreIds: filters.genreIds?.filter((genreId) => genreId !== id) })
   const removeService = (id: number) =>
     setFilters({
       ...filters,
@@ -48,10 +53,19 @@ function DiscoverSubtitle() {
   const removeTag = (slug: string) =>
     setFilters({ ...filters, tags: filters.tags?.filter((tagSlug) => tagSlug !== slug) })
   const removeLanguage = () => setFilters({ ...filters, language: undefined })
-  const clearAll = () => setFilters({ ...filters, providerIds: [], language: undefined, tags: [] })
+  const clearAll = () =>
+    setFilters({ ...filters, genreIds: [], providerIds: [], language: undefined, tags: [] })
 
   return (
     <div className="mt-1.5 mb-3 flex flex-wrap gap-1.5">
+      {selectedGenres.map(({ id, name }) => (
+        <RemovableBadge
+          key={id}
+          label={name}
+          icon={<Clapperboard data-icon="inline-start" aria-hidden />}
+          onRemove={() => removeGenre(id)}
+        />
+      ))}
       {selectedTags.map(({ slug, label }) => (
         <RemovableBadge
           key={slug}
