@@ -1,7 +1,8 @@
 import { useSearchParams } from 'react-router'
-import { isMovieSort, type MovieFilters } from '@/queries/moviesQuery'
+import type { MovieFilters } from '@/queries/moviesQuery'
 import { filtersToSearchParams } from '@/lib/movieFilterParams'
 import { isMovieLanguage } from '@/lib/movieLanguages'
+import { isMovieSort } from '@/lib/movieSorts'
 import { MAX_TAGS } from '@/components/movies/TagChipGroups'
 
 const parseIds = (values: string[]) =>

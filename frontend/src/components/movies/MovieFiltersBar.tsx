@@ -1,7 +1,7 @@
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { Button } from '@/components/ui/button'
 import { Toggle } from '@/components/ui/toggle'
-import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpDown, Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import {
   InputGroup,
   InputGroupAddon,
@@ -13,10 +13,12 @@ import { flushSync } from 'react-dom'
 import { cn } from 'cn'
 import { Form } from '@base-ui/react'
 import { blurActiveElement, dismissKeyboardOnSwipe, preventFocusScrollOnTouch } from '@/lib/dom'
+import { movieSortLabels } from '@/lib/movieSorts'
 import { activeFilterCount, type MovieFilters } from '@/queries/moviesQuery'
 import HorizontalScroller from '@/components/layout/HorizontalScroller'
 import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
+import SortMenu from '@/components/movies/SortMenu'
 
 const barButtonClassName =
   'h-10 outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-10 max-md:px-0 md:pl-2'
@@ -24,6 +26,7 @@ const barButtonClassName =
 export default function MovieFiltersBar() {
   const { filters, setFilters } = useMovieFilters()
   const filterCount = activeFilterCount(filters)
+  const sortLabel = movieSortLabels[filters.sort ?? 'popularity']
 
   // Keeps the last count on the badge while it animates out
   const [badgeCount, setBadgeCount] = useState(filterCount)
@@ -108,6 +111,20 @@ export default function MovieFiltersBar() {
             <HorizontalScroller className="-m-1 flex-1" viewportClassName="p-1">
               <GenreToggleGroup value={filters.genreIds ?? []} onValueChange={handleGenresChange} />
             </HorizontalScroller>
+
+            <SortMenu
+              trigger={
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className={barButtonClassName}
+                  aria-label={`Sort: ${sortLabel}`}
+                >
+                  <ArrowUpDown className="size-5" />
+                  <span className="max-md:hidden">{sortLabel}</span>
+                </Button>
+              }
+            />
 
             <MovieFiltersSheet
               trigger={

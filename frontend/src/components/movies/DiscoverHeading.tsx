@@ -6,8 +6,9 @@ import { useWatchProviders } from '@/hooks/useWatchProviders'
 import RemovableBadge from '@/components/movies/RemovableBadge'
 import ServiceLogo from '@/components/movies/ServiceLogo'
 import type { Genre } from '@/types/genre'
-import type { MovieFilters, MovieSort } from '@/queries/moviesQuery'
+import type { MovieFilters } from '@/queries/moviesQuery'
 import { movieLanguages } from '@/lib/movieLanguages'
+import type { MovieSort } from '@/lib/movieSorts'
 
 const MAX_NAMED_GENRES = 3
 const sortPrefixes: Record<MovieSort, string> = {

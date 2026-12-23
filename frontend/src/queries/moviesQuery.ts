@@ -1,12 +1,7 @@
 import { infiniteQueryOptions } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import type { MovieSort } from '@/lib/movieSorts'
 import type { Movie } from '@/types/movie'
-
-export const movieSorts = ['popularity', 'rating', 'release_date'] as const
-export type MovieSort = (typeof movieSorts)[number]
-
-export const isMovieSort = (value: unknown): value is MovieSort =>
-  movieSorts.includes(value as MovieSort)
 
 export type MovieFilters = {
   genreIds?: number[]

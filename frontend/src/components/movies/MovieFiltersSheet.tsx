@@ -2,7 +2,7 @@ import { cn } from 'cn'
 import { Fragment, useState } from 'react'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
-import { isMovieSort, type MovieFilters, type MovieSort } from '@/queries/moviesQuery'
+import type { MovieFilters } from '@/queries/moviesQuery'
 import { Button } from '@/components/ui/button'
 import {
   Drawer,
@@ -27,6 +27,7 @@ import GenreToggleGroup, { chipClassName } from '@/components/movies/GenreToggle
 import ServiceToggleGroup from '@/components/movies/ServiceToggleGroup'
 import TagField from '@/components/movies/TagField'
 import { movieLanguages } from '@/lib/movieLanguages'
+import { isMovieSort, type MovieSort } from '@/lib/movieSorts'
 
 const sortOptions: { value: MovieSort; label: string }[] = [
   { value: 'popularity', label: 'Popular' },
