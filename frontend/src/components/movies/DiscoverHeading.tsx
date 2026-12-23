@@ -5,25 +5,13 @@ import { useTags } from '@/hooks/useTags'
 import { useWatchProviders } from '@/hooks/useWatchProviders'
 import RemovableBadge from '@/components/movies/RemovableBadge'
 import ServiceLogo from '@/components/movies/ServiceLogo'
-import type { Genre } from '@/types/genre'
 import type { MovieFilters } from '@/queries/moviesQuery'
 import { movieLanguages } from '@/lib/movieLanguages'
 import { movieSortLabels } from '@/lib/movieSorts'
 
-const MAX_NAMED_GENRES = 3
-const genreListFormat = new Intl.ListFormat('en', { type: 'disjunction' })
-
-function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
-  if (filters.query) return `Results for “${filters.query}”`
-
-  const names = (genres ?? [])
-    .filter((genre) => filters.genreIds?.includes(genre.id))
-    .map((genre) => genre.name)
-
-  const prefix = movieSortLabels[filters.sort ?? 'popularity']
-  if (names.length === 0) return `${prefix} Movies`
-  if (names.length > MAX_NAMED_GENRES) return `${prefix} Movies in ${names.length} genres`
-  return `${prefix} ${genreListFormat.format(names)} Movies`
+function getHeading({ query, sort = 'popularity' }: MovieFilters) {
+  if (query) return `Results for “${query}”`
+  return `${movieSortLabels[sort]} Movies`
 }
 
 function DiscoverSubtitle() {
@@ -105,12 +93,10 @@ function DiscoverSubtitle() {
 
 export default function DiscoverHeading() {
   const { filters } = useMovieFilters()
-  const { genres } = useGenres()
-  const heading = getHeading(filters, genres)
 
   return (
     <div>
-      <h1 className="text-xl font-bold">{heading}</h1>
+      <h1 className="text-xl font-bold">{getHeading(filters)}</h1>
       <DiscoverSubtitle />
     </div>
   )
