@@ -1,7 +1,7 @@
 class Api::MoviesController < ApplicationController
   include TmdbErrorHandling
   allow_unauthenticated_access
-  rate_limit to: 60, within: 1.minute, with: -> { render_too_many_requests }
+  rate_limit to: 300, within: 1.minute, with: -> { render_too_many_requests }
 
   def index
     client = Tmdb::Client.new
