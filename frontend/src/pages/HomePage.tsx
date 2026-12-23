@@ -2,15 +2,16 @@ import { Link } from 'react-router'
 import PageHeading from '@/components/layout/PageHeading'
 import Wordmark from '@/components/layout/Wordmark'
 import MovieDetailsModal from '@/components/movies/MovieDetailsModal'
-import PresetRow from '@/components/movies/PresetRow'
+import PresetRow, { PresetRowSkeleton } from '@/components/movies/PresetRow'
 import { buttonVariants } from '@/components/ui/button'
 import { useAuthLinks } from '@/hooks/useAuthLinks'
+import { useDiscoverPresets } from '@/hooks/useDiscoverPresets'
 import { useSession } from '@/hooks/useSession'
-import { discoverPresets } from '@/lib/discoverPresets'
 
 export default function HomePage() {
   const { isPending, isAuthenticated } = useSession()
   const { loginPath } = useAuthLinks()
+  const { presets, query } = useDiscoverPresets()
   if (isPending) return null
 
   return (
@@ -39,7 +40,8 @@ export default function HomePage() {
           </Link>
         )}
       </div>
-      {discoverPresets.map((preset) => (
+      {query.isPending && Array.from({ length: 3 }, (_, i) => <PresetRowSkeleton key={i} />)}
+      {presets?.map((preset) => (
         <PresetRow key={preset.title} preset={preset} />
       ))}
       <MovieDetailsModal />
