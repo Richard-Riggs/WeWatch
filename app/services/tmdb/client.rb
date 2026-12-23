@@ -52,7 +52,7 @@ module Tmdb
     end
 
     def movie_details(id)
-      get("movie/#{Integer(id)}", { append_to_response: "credits,release_dates,watch/providers" }, 1.day)
+      get("movie/#{Integer(id)}", { append_to_response: "credits,keywords,release_dates,watch/providers" }, 1.day)
     end
 
     private
