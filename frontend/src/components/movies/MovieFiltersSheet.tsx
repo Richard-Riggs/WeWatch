@@ -81,6 +81,15 @@ export default function MovieFiltersSheet({ trigger }: Props) {
       </FieldSet>
 
       <FieldSet>
+        <FieldLegend>Genre</FieldLegend>
+        <GenreToggleGroup
+          value={draft.genreIds ?? []}
+          onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
+          className="flex-wrap"
+        />
+      </FieldSet>
+
+      <FieldSet>
         <FieldLegend>Language</FieldLegend>
         <NativeSelect
           aria-label="Language"
@@ -95,15 +104,6 @@ export default function MovieFiltersSheet({ trigger }: Props) {
             </Fragment>
           ))}
         </NativeSelect>
-      </FieldSet>
-
-      <FieldSet>
-        <FieldLegend>Genre</FieldLegend>
-        <GenreToggleGroup
-          value={draft.genreIds ?? []}
-          onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
-          className="flex-wrap"
-        />
       </FieldSet>
     </>
   )

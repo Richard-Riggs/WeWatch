@@ -13,28 +13,17 @@ type Props = {
 export default function GenreToggleGroup({ value, onValueChange, className }: Props) {
   const { genres } = useGenres()
 
-  // "All" is always selected when no other genre is selected.
-  const selected = value.length > 0 ? value.map(String) : ['all']
-  const handleValueChange = (ids: string[]) => {
-    const genreIds = ids.filter((id) => id !== 'all').map(Number)
-    if (genreIds.length === 0 && value.length === 0) return
-    onValueChange(genreIds)
-  }
-
   return (
     <ToggleGroup
       variant="outline"
       aria-label="Genres"
-      value={selected}
-      onValueChange={handleValueChange}
+      value={value.map(String)}
+      onValueChange={(ids) => onValueChange(ids.map(Number))}
       className={className}
     >
-      <ToggleGroupItem value={'all'} className={chipClassName}>
-        All
-      </ToggleGroupItem>
-      {genres?.map((genre) => (
-        <ToggleGroupItem key={genre.id} value={String(genre.id)} className={chipClassName}>
-          {genre.name}
+      {genres?.map(({ id, name }) => (
+        <ToggleGroupItem key={id} value={String(id)} className={chipClassName}>
+          {name}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>
