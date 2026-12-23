@@ -126,6 +126,48 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_requested stub
   end
 
+  test "discover joins a tag's keywords with a pipe so any keyword matches" do
+    stub = stub_discover(
+      page: "1",
+      sort_by: "popularity.desc",
+      "vote_count.gte": "10",
+      with_original_language: "en",
+      with_keywords: "10051|642"
+    )
+
+    @client.discover(page: 1, tags: "heists")
+
+    assert_requested stub
+  end
+
+  test "discover merges the keyword combinations of several tags" do
+    stub_keywords("10051,207317", total_pages: 1, results: [ { id: 1, popularity: 5 }, { id: 2, popularity: 1 } ])
+    stub_keywords("642,207317", total_pages: 3, results: [ { id: 3, popularity: 9 }, { id: 1, popularity: 5 } ])
+
+    page = @client.discover(page: 1, tags: "heists,christmas")
+
+    assert_equal([ 3, 1, 2 ], page[:results].pluck(:id))
+    assert_equal(3, page[:total_pages])
+  end
+
+  test "discover sorts merged results by rating" do
+    stub_keywords("10051,207317", results: [ { id: 1, popularity: 9, vote_average: 6.5 } ])
+    stub_keywords("642,207317", results: [ { id: 2, popularity: 1, vote_average: 8.1 } ])
+
+    page = @client.discover(page: 1, sort: "rating", tags: "heists,christmas")
+
+    assert_equal([ 2, 1 ], page[:results].pluck(:id))
+  end
+
+  test "discover sorts merged results by release date" do
+    stub_keywords("10051,207317", results: [ { id: 1, popularity: 9, release_date: "1988-07-15" } ])
+    stub_keywords("642,207317", results: [ { id: 2, popularity: 1, release_date: "2023-12-01" } ])
+
+    page = @client.discover(page: 1, sort: "release_date", tags: "heists,christmas")
+
+    assert_equal([ 2, 1 ], page[:results].pluck(:id))
+  end
+
   test "movie fetches details by id" do
     stub = stub_request(:get, "https://api.themoviedb.org/3/movie/329865")
       .to_return(body: { id: 329865, title: "Arrival" }.to_json, headers: { "Content-Type" => "application/json" })
@@ -140,7 +182,7 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
     assert_raises(Tmdb::Client::NotFound) { @client.movie(1) }
   end
 
-  test "movie_details fetches credits, release dates and providers in one request" do
+  test "movie_details fetches credits, keywords, release dates and providers in one request" do
     stub = stub_tmdb_movie_details(329865)
 
     assert_equal("Arrival", @client.movie_details(329865)[:title])
@@ -168,5 +210,12 @@ class Tmdb::ClientTest < ActiveSupport::TestCase
       stub_request(:get, DISCOVER_URL)
         .with(query: query)
         .to_return(body: EMPTY_PAGE, headers: { "Content-Type" => "application/json" })
+    end
+
+    def stub_keywords(keywords, results:, total_pages: 1)
+      body = { page: 1, results:, total_pages:, total_results: results.size }
+      stub_request(:get, DISCOVER_URL)
+        .with(query: hash_including(with_keywords: keywords))
+        .to_return(body: body.to_json, headers: { "Content-Type" => "application/json" })
     end
 end

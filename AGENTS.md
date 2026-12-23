@@ -25,6 +25,8 @@ and the Ruby version across `.ruby-version` and `Dockerfile`.
 - Validation errors: 422 with `{ errors: record.errors.to_hash(true) }`.
   Other errors with a message: `{ error: "..." }`.
 - All TMDB requests go through `Tmdb::Client`, which handles caching and retries.
+- A movie matches a tag if it has any of the tag's TMDB keywords, and must match every selected tag.
+  TMDB can't mix AND and OR, so `Tmdb::Client` runs a query per keyword combination and merges the pages.
 - Minitest with fixtures. Stub TMDB with WebMock; tests never call the real API.
 - Use parentheses on regular method calls with arguments. Omit them on DSL-style and no-argument calls.
 
@@ -43,4 +45,7 @@ and the Ruby version across `.ruby-version` and `Dockerfile`.
 - **Party**: the live room people join. **Participant**: someone in it, including the host.
 - **Poll**: one decision inside a party. Use "vote" only as a verb.
 - **Watchlist**: a `MovieList` in UI copy. Code, routes and the API keep "list".
+- **Tag**: a curated theme with our own label, built on one or more TMDB keywords.
+  Code, routes and the API say "tag"; only the `Tmdb` module says "keyword".
+- **Discover preset**: a home page row, meaning a title plus Discover filters. Defined in `DiscoverPresets`.
 - Parties and polls aren't built yet.

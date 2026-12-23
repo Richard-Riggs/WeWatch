@@ -48,6 +48,14 @@ class Tmdb::MovieDetailsTest < ActiveSupport::TestCase
     assert_equal({ id: 0, name: "Actor 0", character: "Role 0", profile_path: "/0.jpg" }, result.first)
   end
 
+  test "tags matches any of a tag's keywords, in the Tags order" do
+    assert_equal([ "based-on-a-book", "aliens" ], details(keywords(14909, 818)).tags.pluck(:slug))
+  end
+
+  test "tags ignores keywords without a tag" do
+    assert_empty(details(keywords(1612)).tags)
+  end
+
   test "streaming_providers shows tiers of one service once, with the service's name and main logo" do
     data = providers(flatrate: [ provider(2616, "/essential.png"), provider(2303, "/premium.png") ])
 
@@ -84,12 +92,17 @@ class Tmdb::MovieDetailsTest < ActiveSupport::TestCase
     assert_nil(movie.director)
     assert_nil(movie.certification)
     assert_empty(movie.cast)
+    assert_empty(movie.tags)
     assert_empty(movie.streaming_providers)
   end
 
   private
     def details(data)
       Tmdb::MovieDetails.new(data)
+    end
+
+    def keywords(*ids)
+      { keywords: { keywords: ids.map { |id| { id:, name: "Keyword #{id}" } } } }
     end
 
     def release_dates(*results)

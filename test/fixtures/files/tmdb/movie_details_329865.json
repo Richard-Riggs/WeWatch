@@ -20,6 +20,13 @@
       { "id": 137427, "name": "Denis Villeneuve", "job": "Director", "department": "Directing" }
     ]
   },
+  "keywords": {
+    "keywords": [
+      { "id": 1612, "name": "spacecraft" },
+      { "id": 9951, "name": "alien" },
+      { "id": 165278, "name": "linguist" }
+    ]
+  },
   "release_dates": {
     "results": [
       {
