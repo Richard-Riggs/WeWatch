@@ -1,8 +1,7 @@
-import { cn } from 'cn'
 import { Fragment, useState } from 'react'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
-import { isMovieSort, type MovieFilters, type MovieSort } from '@/queries/moviesQuery'
+import type { MovieFilters } from '@/queries/moviesQuery'
 import { Button } from '@/components/ui/button'
 import {
   Drawer,
@@ -13,7 +12,6 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer'
 import { FieldLegend, FieldSet } from '@/components/ui/field'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   Sheet,
   SheetContent,
@@ -23,15 +21,10 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import GenreToggleGroup, { chipClassName } from '@/components/movies/GenreToggleGroup'
+import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import ServiceToggleGroup from '@/components/movies/ServiceToggleGroup'
+import TagField from '@/components/movies/TagField'
 import { movieLanguages } from '@/lib/movieLanguages'
-
-const sortOptions: { value: MovieSort; label: string }[] = [
-  { value: 'popularity', label: 'Popular' },
-  { value: 'rating', label: 'Top Rated' },
-  { value: 'release_date', label: 'Newest' },
-]
 
 type Props = {
   trigger: React.ReactElement
@@ -49,9 +42,10 @@ export default function MovieFiltersSheet({ trigger }: Props) {
     setOpen(nextOpen)
   }
 
-  const handleSortChange = ([value]: string[]) => {
-    if (!isMovieSort(value)) return
-    setDraft({ ...draft, sort: value === 'popularity' ? undefined : value })
+  const handleTagsChange = (tags: string[]) => {
+    const addedAnime = tags.includes('anime') && !draft.tags?.includes('anime')
+    const language = addedAnime ? (draft.language ?? 'all') : draft.language
+    setDraft({ ...draft, tags, language })
   }
 
   const handleLanguageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -64,7 +58,8 @@ export default function MovieFiltersSheet({ trigger }: Props) {
       genreIds: draft.genreIds,
       language: draft.language,
       providerIds: draft.providerIds,
-      sort: draft.sort,
+      sort: filters.sort,
+      tags: draft.tags,
     })
     setOpen(false)
   }
@@ -72,21 +67,8 @@ export default function MovieFiltersSheet({ trigger }: Props) {
   const fields = (
     <>
       <FieldSet>
-        <FieldLegend>Sort by</FieldLegend>
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
-          aria-label="Sort by"
-          value={[draft.sort ?? 'popularity']}
-          onValueChange={handleSortChange}
-          className="w-full"
-        >
-          {sortOptions.map(({ value, label }) => (
-            <ToggleGroupItem key={value} value={value} className={cn('flex-1', chipClassName)}>
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <FieldLegend>Tags</FieldLegend>
+        <TagField value={draft.tags ?? []} onValueChange={handleTagsChange} />
       </FieldSet>
 
       <FieldSet>
@@ -94,6 +76,15 @@ export default function MovieFiltersSheet({ trigger }: Props) {
         <ServiceToggleGroup
           value={draft.providerIds ?? []}
           onValueChange={(providerIds) => setDraft({ ...draft, providerIds })}
+          className="flex-wrap"
+        />
+      </FieldSet>
+
+      <FieldSet>
+        <FieldLegend>Genre</FieldLegend>
+        <GenreToggleGroup
+          value={draft.genreIds ?? []}
+          onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
           className="flex-wrap"
         />
       </FieldSet>
@@ -113,15 +104,6 @@ export default function MovieFiltersSheet({ trigger }: Props) {
             </Fragment>
           ))}
         </NativeSelect>
-      </FieldSet>
-
-      <FieldSet>
-        <FieldLegend>Genre</FieldLegend>
-        <GenreToggleGroup
-          value={draft.genreIds ?? []}
-          onValueChange={(genreIds) => setDraft({ ...draft, genreIds })}
-          className="flex-wrap"
-        />
       </FieldSet>
     </>
   )

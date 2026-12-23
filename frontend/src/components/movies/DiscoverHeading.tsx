@@ -1,54 +1,59 @@
-import { Languages } from 'lucide-react'
+import { Clapperboard, Languages, Tag } from 'lucide-react'
 import { useGenres } from '@/hooks/useGenres'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
+import { useTags } from '@/hooks/useTags'
 import { useWatchProviders } from '@/hooks/useWatchProviders'
 import RemovableBadge from '@/components/movies/RemovableBadge'
 import ServiceLogo from '@/components/movies/ServiceLogo'
-import type { Genre } from '@/types/genre'
-import type { MovieFilters, MovieSort } from '@/queries/moviesQuery'
 import { movieLanguages } from '@/lib/movieLanguages'
-
-const MAX_NAMED_GENRES = 3
-const sortPrefixes: Record<MovieSort, string> = {
-  popularity: 'Popular',
-  rating: 'Top Rated',
-  release_date: 'Newest',
-}
-const genreListFormat = new Intl.ListFormat('en', { type: 'disjunction' })
-
-function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
-  if (filters.query) return `Results for “${filters.query}”`
-
-  const names = (genres ?? [])
-    .filter((genre) => filters.genreIds?.includes(genre.id))
-    .map((genre) => genre.name)
-
-  const prefix = sortPrefixes[filters.sort ?? 'popularity']
-  if (names.length === 0) return `${prefix} Movies`
-  if (names.length > MAX_NAMED_GENRES) return `${prefix} Movies in ${names.length} genres`
-  return `${prefix} ${genreListFormat.format(names)} Movies`
-}
 
 function DiscoverSubtitle() {
   const { filters, setFilters } = useMovieFilters()
+  const { genres } = useGenres()
   const { watchProviders } = useWatchProviders()
-  if (filters.query) return null
+  const { tags } = useTags()
 
+  const selectedGenres = (genres ?? []).filter(({ id }) => filters.genreIds?.includes(id))
   const services = (watchProviders ?? []).filter(({ id }) => filters.providerIds?.includes(id))
   const language = movieLanguages.find(({ code }) => code === filters.language)
-  const badgeCount = services.length + (language ? 1 : 0)
+  const selectedTags = (filters.tags ?? []).flatMap(
+    (slug) => tags?.find((tag) => tag.slug === slug) ?? []
+  )
+  const badgeCount =
+    selectedGenres.length + selectedTags.length + services.length + (language ? 1 : 0)
   if (badgeCount === 0) return null
 
+  const removeGenre = (id: number) =>
+    setFilters({ ...filters, genreIds: filters.genreIds?.filter((genreId) => genreId !== id) })
   const removeService = (id: number) =>
     setFilters({
       ...filters,
       providerIds: filters.providerIds?.filter((providerId) => providerId !== id),
     })
+  const removeTag = (slug: string) =>
+    setFilters({ ...filters, tags: filters.tags?.filter((tagSlug) => tagSlug !== slug) })
   const removeLanguage = () => setFilters({ ...filters, language: undefined })
-  const clearAll = () => setFilters({ ...filters, providerIds: [], language: undefined })
+  const clearAll = () =>
+    setFilters({ ...filters, genreIds: [], providerIds: [], language: undefined, tags: [] })
 
   return (
-    <div className="mt-1.5 mb-3 flex flex-wrap gap-1.5">
+    <div className="mb-3 flex flex-wrap gap-1.5">
+      {selectedGenres.map(({ id, name }) => (
+        <RemovableBadge
+          key={id}
+          label={name}
+          icon={<Clapperboard data-icon="inline-start" aria-hidden />}
+          onRemove={() => removeGenre(id)}
+        />
+      ))}
+      {selectedTags.map(({ slug, label }) => (
+        <RemovableBadge
+          key={slug}
+          label={label}
+          icon={<Tag data-icon="inline-start" aria-hidden />}
+          onRemove={() => removeTag(slug)}
+        />
+      ))}
       {services.map(({ id, name, logoPath }) => (
         <RemovableBadge
           key={id}
@@ -80,13 +85,6 @@ function DiscoverSubtitle() {
 
 export default function DiscoverHeading() {
   const { filters } = useMovieFilters()
-  const { genres } = useGenres()
-  const heading = getHeading(filters, genres)
-
-  return (
-    <div>
-      <h1 className="text-xl font-bold">{heading}</h1>
-      <DiscoverSubtitle />
-    </div>
-  )
+  if (!filters.query) return <DiscoverSubtitle />
+  return <h1 className="text-xl font-bold">Results for “{filters.query}”</h1>
 }

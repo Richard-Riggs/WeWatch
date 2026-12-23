@@ -22,6 +22,11 @@ module Tmdb
       end
     end
 
+    def tags
+      keyword_ids = @data.dig(:keywords, :keywords).to_a.pluck(:id)
+      Tags::ALL.select { |tag| tag[:keyword_ids].intersect?(keyword_ids) }
+    end
+
     # Grouped through StreamingServices so tiers and channels of one service show once.
     def streaming_providers
       providers = @data.dig(:"watch/providers", :results, :US, :flatrate).to_a

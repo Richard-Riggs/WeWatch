@@ -8,8 +8,9 @@ import DiscoverHeading from '@/components/movies/DiscoverHeading'
 import MovieDetailsModal from '@/components/movies/MovieDetailsModal'
 import MovieGrid from '@/components/movies/MovieGrid'
 import AddToListButton from '@/components/lists/AddToListButton'
+import { Button } from '@/components/ui/button'
 export default function DiscoverPage() {
-  const { filters } = useMovieFilters()
+  const { filters, setFilters } = useMovieFilters()
   const { movies, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useInfiniteMovies(filters)
 
@@ -32,6 +33,18 @@ export default function DiscoverPage() {
         {(isPending || isFetchingNextPage) &&
           Array.from({ length: 10 }, (_, i) => <MovieCardSkeleton key={`skeleton-${i}`} />)}
       </MovieGrid>
+      {movies?.length === 0 && (
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <p className="text-muted-foreground">
+            {filters.query ? `No movies match “${filters.query}”` : 'No movies match these filters'}
+          </p>
+          {!filters.query && (
+            <Button variant="outline" onClick={() => setFilters({ sort: filters.sort })}>
+              Clear filters
+            </Button>
+          )}
+        </div>
+      )}
       <div ref={sentinelRef} aria-hidden />
       <MovieDetailsModal />
     </div>

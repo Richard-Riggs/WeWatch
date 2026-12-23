@@ -1,7 +1,9 @@
-import { CircleAlertIcon, StarIcon } from 'lucide-react'
+import { CircleAlertIcon, StarIcon, TagIcon } from 'lucide-react'
 import { Fragment, useState, type ComponentType, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import type { Movie, MovieDetails as Details } from '@/types/movie'
 import { isNotFound } from '@/lib/apiError'
+import { filtersToSearchParams } from '@/lib/movieFilterParams'
 import { useMovieDetails } from '@/hooks/useMovieDetails'
 import AddToListButton from '@/components/lists/AddToListButton'
 import CastList from '@/components/movies/CastList'
@@ -62,7 +64,7 @@ export default function MovieDetails({ movieId, placeholder, Title }: Props) {
         </div>
       </div>
       <div className="flex flex-col gap-4.5 px-4 pt-4 pb-6 md:px-8 md:pt-6 md:pb-8">
-        <Genres details={details} loading={loading} />
+        <Tags details={details} />
         <AddToListButton movie={movie} variant="button" className="md:h-10 md:w-fit md:px-4" />
         <div>
           {details?.tagline ? (
@@ -97,6 +99,7 @@ function MetaLine({ year, details, loading }: SectionProps & { year: string }) {
     return (
       <>
         <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-4 w-40" />
         <Skeleton className="h-4 w-16" />
       </>
     )
@@ -124,6 +127,11 @@ function MetaLine({ year, details, loading }: SectionProps & { year: string }) {
           </Fragment>
         ))}
       </div>
+      {!!details?.genres.length && (
+        <p className="text-sm text-muted-foreground">
+          {details.genres.map((genre) => genre.name).join(', ')}
+        </p>
+      )}
       {!!details?.voteAverage && (
         <div className="flex items-center gap-1 text-sm">
           <StarIcon className="size-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -138,24 +146,25 @@ function MetaLine({ year, details, loading }: SectionProps & { year: string }) {
   )
 }
 
-function Genres({ details, loading }: SectionProps) {
-  if (!details && !loading) return null
-  if (!details) {
-    return (
-      <div className="flex gap-1.5">
-        <Skeleton className="h-5 w-16 rounded-full" />
-        <Skeleton className="h-5 w-20 rounded-full" />
-        <Skeleton className="h-5 w-14 rounded-full" />
-      </div>
-    )
-  }
-  if (!details.genres.length) return null
+function tagPath(slug: string) {
+  const language = slug === 'anime' ? 'all' : undefined
+  return `/discover?${filtersToSearchParams({ tags: [slug], language })}`
+}
+
+function Tags({ details }: { details?: Details }) {
+  if (!details?.tags.length) return null
 
   return (
     <div className="flex flex-wrap gap-1.5">
-      {details.genres.map((genre) => (
-        <Badge key={genre.id} variant="secondary">
-          {genre.name}
+      {details.tags.map(({ slug, label }) => (
+        <Badge
+          key={slug}
+          variant="outline"
+          className="h-7 [a]:hover:text-foreground"
+          render={<Link to={tagPath(slug)} />}
+        >
+          <TagIcon data-icon="inline-start" aria-hidden />
+          {label}
         </Badge>
       ))}
     </div>

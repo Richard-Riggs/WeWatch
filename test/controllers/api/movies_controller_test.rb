@@ -1,6 +1,22 @@
 require "test_helper"
 
 class Api::MoviesControllerTest < ActionDispatch::IntegrationTest
+  test "index filters by tag" do
+    movie = {
+      id: 27205, title: "Inception", overview: "", poster_path: nil, backdrop_path: nil,
+      release_date: "2010-07-15", genre_ids: [ 28 ]
+    }
+    body = { page: 1, results: [ movie ], total_pages: 1, total_results: 1 }
+    stub_request(:get, "https://api.themoviedb.org/3/discover/movie")
+      .with(query: hash_including(with_keywords: "10051|642"))
+      .to_return(body: body.to_json, headers: { "Content-Type" => "application/json" })
+
+    get api_movies_path(tags: "heists"), as: :json
+
+    assert_response :success
+    assert_equal([ "Inception" ], response.parsed_body["results"].pluck("title"))
+  end
+
   test "show returns a movie's details" do
     stub_tmdb_movie_details(329865)
 
@@ -10,6 +26,7 @@ class Api::MoviesControllerTest < ActionDispatch::IntegrationTest
     movie = response.parsed_body["movie"]
     assert_equal("Arrival", movie["title"])
     assert_equal([ "Drama", "Science Fiction" ], movie["genres"].pluck("name"))
+    assert_equal([ { "slug" => "aliens", "label" => "Aliens", "group" => "Characters" } ], movie["tags"])
     assert_equal("PG-13", movie["certification"])
     assert_equal("Denis Villeneuve", movie["director"])
     assert_equal([ "Amy Adams", "Jeremy Renner", "Forest Whitaker" ], movie["cast"].pluck("name"))

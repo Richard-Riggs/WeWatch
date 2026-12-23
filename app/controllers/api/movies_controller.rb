@@ -1,7 +1,7 @@
 class Api::MoviesController < ApplicationController
   include TmdbErrorHandling
   allow_unauthenticated_access
-  rate_limit to: 60, within: 1.minute, with: -> { render_too_many_requests }
+  rate_limit to: 300, within: 1.minute, with: -> { render_too_many_requests }
 
   def index
     client = Tmdb::Client.new
@@ -13,7 +13,8 @@ class Api::MoviesController < ApplicationController
         genre_ids: params[:genre_ids],
         sort: params[:sort],
         language: params[:language],
-        provider_ids: params[:provider_ids]
+        provider_ids: params[:provider_ids],
+        tags: params[:tags]
       )
     else
       @movies_response = client.search(page: page, query: params[:query])

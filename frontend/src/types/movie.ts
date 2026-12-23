@@ -1,3 +1,4 @@
+import type { Tag } from '@/types/tag'
 import type { Genre } from '@/types/genre'
 import type { WatchProvider } from '@/types/watchProvider'
 
@@ -25,6 +26,7 @@ export type MovieDetails = Omit<Movie, 'genreIds'> & {
   certification: string | null
   director: string | null
   genres: Genre[]
+  tags: Tag[]
   cast: CastMember[]
   streamingProviders: WatchProvider[]
 }

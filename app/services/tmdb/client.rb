@@ -21,7 +21,7 @@ module Tmdb
       end
     end
 
-    def discover(page:, genre_ids: [], sort: nil, language: nil, provider_ids: [])
+    def discover(page:, genre_ids: [], sort: nil, language: nil, provider_ids: [], tags: [])
       params = {
         page:,
         with_genres: Array(genre_ids).join("|").presence,
@@ -31,7 +31,13 @@ module Tmdb
         sort_params(sort, language)
       )
 
-      get("discover/movie", params, 6.hours)
+      # For keyword queries, we can't combine 'AND' and 'OR' in the same request, so to achieve that effect we have to
+      # run multiple queries and merge. This is somewhat inefficient, but it's offset by the fact that having multiple
+      # keywords in a query dramatically reduces the total number of results (and therefore pages).
+      pages = Tags.keyword_queries(tags).map do |keywords|
+        get("discover/movie", params.merge(with_keywords: keywords), 6.hours)
+      end
+      pages.one? ? pages.first : merge_pages(pages, sort)
     end
 
     def search(page:, query:)
@@ -51,10 +57,22 @@ module Tmdb
     end
 
     def movie_details(id)
-      get("movie/#{Integer(id)}", { append_to_response: "credits,release_dates,watch/providers" }, 1.day)
+      get("movie/#{Integer(id)}", { append_to_response: "credits,keywords,release_dates,watch/providers" }, 1.day)
     end
 
     private
+      def merge_pages(pages, sort)
+        field = { "rating" => :vote_average, "release_date" => :release_date }.fetch(sort, :popularity)
+        results = pages.flat_map { |page| page[:results] }.uniq { |movie| movie[:id] }
+
+        {
+          page: pages.first[:page],
+          results: results.sort_by { |movie| movie[field] }.reverse,
+          total_pages: pages.pluck(:total_pages).max,
+          total_results: pages.sum { |page| page[:total_results] }
+        }
+      end
+
       def original_language(language)
         return if language == "all"
         language.to_s.match?(/\A[a-z]{2}\z/) ? language : "en"
