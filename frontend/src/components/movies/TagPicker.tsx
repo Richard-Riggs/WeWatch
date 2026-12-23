@@ -106,9 +106,11 @@ export default function TagPicker({ value, onValueChange, trigger }: Props) {
         <DrawerHeader className="border-b pb-4 group-data-[swipe-axis=y]/drawer-popup:text-left">
           <DrawerTitle className="text-lg font-semibold">Tags</DrawerTitle>
           <DrawerDescription>Choose up to {MAX_TAGS}</DrawerDescription>
-          {search}
         </DrawerHeader>
-        <div className="min-h-0 overflow-y-auto p-4">{body}</div>
+        <div className="min-h-0 overflow-y-auto p-4">
+          {search}
+          {body}
+        </div>
         <DrawerFooter className="flex-row border-t pt-4 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))]">
           {done}
         </DrawerFooter>
