@@ -5,21 +5,13 @@ import { useTags } from '@/hooks/useTags'
 import { useWatchProviders } from '@/hooks/useWatchProviders'
 import RemovableBadge from '@/components/movies/RemovableBadge'
 import ServiceLogo from '@/components/movies/ServiceLogo'
-import type { MovieFilters } from '@/queries/moviesQuery'
 import { movieLanguages } from '@/lib/movieLanguages'
-import { movieSortLabels } from '@/lib/movieSorts'
-
-function getHeading({ query, sort = 'popularity' }: MovieFilters) {
-  if (query) return `Results for “${query}”`
-  return `${movieSortLabels[sort]} Movies`
-}
 
 function DiscoverSubtitle() {
   const { filters, setFilters } = useMovieFilters()
   const { genres } = useGenres()
   const { watchProviders } = useWatchProviders()
   const { tags } = useTags()
-  if (filters.query) return null
 
   const selectedGenres = (genres ?? []).filter(({ id }) => filters.genreIds?.includes(id))
   const services = (watchProviders ?? []).filter(({ id }) => filters.providerIds?.includes(id))
@@ -45,7 +37,7 @@ function DiscoverSubtitle() {
     setFilters({ ...filters, genreIds: [], providerIds: [], language: undefined, tags: [] })
 
   return (
-    <div className="mt-1.5 mb-3 flex flex-wrap gap-1.5">
+    <div className="mb-3 flex flex-wrap gap-1.5">
       {selectedGenres.map(({ id, name }) => (
         <RemovableBadge
           key={id}
@@ -93,11 +85,6 @@ function DiscoverSubtitle() {
 
 export default function DiscoverHeading() {
   const { filters } = useMovieFilters()
-
-  return (
-    <div>
-      <h1 className="text-xl font-bold">{getHeading(filters)}</h1>
-      <DiscoverSubtitle />
-    </div>
-  )
+  if (!filters.query) return <DiscoverSubtitle />
+  return <h1 className="text-xl font-bold">Results for “{filters.query}”</h1>
 }

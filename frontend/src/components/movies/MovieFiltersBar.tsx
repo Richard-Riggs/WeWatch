@@ -97,11 +97,15 @@ export default function MovieFiltersBar() {
         >
           <div
             className={cn(
-              '-m-1 flex min-w-0 items-center justify-end gap-2 overflow-hidden p-1 transition-opacity duration-300 motion-reduce:transition-none',
+              '-m-1 flex min-w-0 items-center gap-2 overflow-hidden p-1 transition-opacity duration-300 motion-reduce:transition-none',
               isSearch && 'opacity-0'
             )}
             inert={isSearch}
           >
+            <h1 className="min-w-0 flex-1 truncate text-xl font-bold max-[359px]:text-base">
+              {sortLabel} Movies
+            </h1>
+
             <SortMenu
               trigger={
                 <Button
@@ -111,7 +115,7 @@ export default function MovieFiltersBar() {
                   aria-label={`Sort: ${sortLabel}`}
                 >
                   <ArrowUpDown className="size-5" />
-                  <span className="max-md:hidden">{sortLabel}</span>
+                  <span className="max-md:hidden">Sort</span>
                 </Button>
               }
             />
