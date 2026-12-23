@@ -1,7 +1,6 @@
 import { cn } from 'cn'
 import { Fragment, useState } from 'react'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
-import { useTags } from '@/hooks/useTags'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { isMovieSort, type MovieFilters, type MovieSort } from '@/queries/moviesQuery'
 import { Button } from '@/components/ui/button'
@@ -41,18 +40,20 @@ type Props = {
 
 export default function MovieFiltersSheet({ trigger }: Props) {
   const { filters, setFilters } = useMovieFilters()
-  const { tags } = useTags()
   const isDesktop = useBreakpoint('md')
 
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<MovieFilters>(filters)
-  const validTags = (draft.tags ?? []).filter(
-    (slug) => !tags || tags.some((tag) => tag.slug === slug)
-  )
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) setDraft(filters)
     setOpen(nextOpen)
+  }
+
+  const handleTagsChange = (tags: string[]) => {
+    const addedAnime = tags.includes('anime') && !draft.tags?.includes('anime')
+    const language = addedAnime ? (draft.language ?? 'all') : draft.language
+    setDraft({ ...draft, tags, language })
   }
 
   const handleSortChange = ([value]: string[]) => {
@@ -71,7 +72,7 @@ export default function MovieFiltersSheet({ trigger }: Props) {
       language: draft.language,
       providerIds: draft.providerIds,
       sort: draft.sort,
-      tags: validTags,
+      tags: draft.tags,
     })
     setOpen(false)
   }
@@ -80,7 +81,7 @@ export default function MovieFiltersSheet({ trigger }: Props) {
     <>
       <FieldSet>
         <FieldLegend>Tags</FieldLegend>
-        <TagField value={validTags} onValueChange={(tags) => setDraft({ ...draft, tags })} />
+        <TagField value={draft.tags ?? []} onValueChange={handleTagsChange} />
       </FieldSet>
 
       <FieldSet>
