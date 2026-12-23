@@ -1,4 +1,3 @@
-import { cn } from 'cn'
 import { Fragment, useState } from 'react'
 import { useMovieFilters } from '@/hooks/useMovieFilters'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
@@ -13,7 +12,6 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer'
 import { FieldLegend, FieldSet } from '@/components/ui/field'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   Sheet,
   SheetContent,
@@ -23,17 +21,10 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import GenreToggleGroup, { chipClassName } from '@/components/movies/GenreToggleGroup'
+import GenreToggleGroup from '@/components/movies/GenreToggleGroup'
 import ServiceToggleGroup from '@/components/movies/ServiceToggleGroup'
 import TagField from '@/components/movies/TagField'
 import { movieLanguages } from '@/lib/movieLanguages'
-import { isMovieSort, type MovieSort } from '@/lib/movieSorts'
-
-const sortOptions: { value: MovieSort; label: string }[] = [
-  { value: 'popularity', label: 'Popular' },
-  { value: 'rating', label: 'Top Rated' },
-  { value: 'release_date', label: 'Newest' },
-]
 
 type Props = {
   trigger: React.ReactElement
@@ -57,11 +48,6 @@ export default function MovieFiltersSheet({ trigger }: Props) {
     setDraft({ ...draft, tags, language })
   }
 
-  const handleSortChange = ([value]: string[]) => {
-    if (!isMovieSort(value)) return
-    setDraft({ ...draft, sort: value === 'popularity' ? undefined : value })
-  }
-
   const handleLanguageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const { value } = event.target
     setDraft({ ...draft, language: value === 'en' ? undefined : value })
@@ -72,7 +58,7 @@ export default function MovieFiltersSheet({ trigger }: Props) {
       genreIds: draft.genreIds,
       language: draft.language,
       providerIds: draft.providerIds,
-      sort: draft.sort,
+      sort: filters.sort,
       tags: draft.tags,
     })
     setOpen(false)
@@ -83,24 +69,6 @@ export default function MovieFiltersSheet({ trigger }: Props) {
       <FieldSet>
         <FieldLegend>Tags</FieldLegend>
         <TagField value={draft.tags ?? []} onValueChange={handleTagsChange} />
-      </FieldSet>
-
-      <FieldSet>
-        <FieldLegend>Sort by</FieldLegend>
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
-          aria-label="Sort by"
-          value={[draft.sort ?? 'popularity']}
-          onValueChange={handleSortChange}
-          className="w-full"
-        >
-          {sortOptions.map(({ value, label }) => (
-            <ToggleGroupItem key={value} value={value} className={cn('flex-1', chipClassName)}>
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
       </FieldSet>
 
       <FieldSet>

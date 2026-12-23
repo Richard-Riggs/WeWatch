@@ -8,14 +8,9 @@ import ServiceLogo from '@/components/movies/ServiceLogo'
 import type { Genre } from '@/types/genre'
 import type { MovieFilters } from '@/queries/moviesQuery'
 import { movieLanguages } from '@/lib/movieLanguages'
-import type { MovieSort } from '@/lib/movieSorts'
+import { movieSortLabels } from '@/lib/movieSorts'
 
 const MAX_NAMED_GENRES = 3
-const sortPrefixes: Record<MovieSort, string> = {
-  popularity: 'Popular',
-  rating: 'Top Rated',
-  release_date: 'Newest',
-}
 const genreListFormat = new Intl.ListFormat('en', { type: 'disjunction' })
 
 function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
@@ -25,7 +20,7 @@ function getHeading(filters: MovieFilters, genres: Genre[] | undefined) {
     .filter((genre) => filters.genreIds?.includes(genre.id))
     .map((genre) => genre.name)
 
-  const prefix = sortPrefixes[filters.sort ?? 'popularity']
+  const prefix = movieSortLabels[filters.sort ?? 'popularity']
   if (names.length === 0) return `${prefix} Movies`
   if (names.length > MAX_NAMED_GENRES) return `${prefix} Movies in ${names.length} genres`
   return `${prefix} ${genreListFormat.format(names)} Movies`
