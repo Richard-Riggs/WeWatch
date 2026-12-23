@@ -84,7 +84,6 @@ module DiscoverPresets
     { title: "World War II", filters: { tags: [ "world-war-ii" ] } },
     { title: "Set in the '80s", filters: { tags: [ "the-1980s" ] } },
     { title: "Christmas movies", filters: { tags: [ "christmas" ] }, start_date: "12-01", end_date: "12-31" },
-    { title: "Christmas comedies", filters: { tags: [ "christmas" ], genre_ids: [ 35 ] }, start_date: "12-01", end_date: "12-31" },
     { title: "Halloween", filters: { tags: [ "halloween" ] }, start_date: "10-01", end_date: "10-31" },
     { title: "Halloween for the family", filters: { tags: [ "halloween" ], genre_ids: [ 10751 ] }, start_date: "10-01", end_date: "10-31" },
     { title: "Thanksgiving", filters: { tags: [ "thanksgiving" ] }, start_date: "11-01", end_date: "11-30" }

@@ -97,16 +97,15 @@ module Tmdb
       slugs.filter_map { |slug| ALL.find { |tag| tag[:slug] == slug } }.first(MAX_SELECTED)
     end
 
-    def self.keyword_query(slugs)
-      tags = find_all(slugs)
-      return if tags.empty?
-      return tags.first[:keyword_ids].join("|") if tags.one?
+    # TMDB can't mix AND (,) and OR (|) in one query, so several tags need a query per combination of their keywords.
+    def self.keyword_queries(slugs)
+      first, *rest = find_all(slugs).pluck(:keyword_ids)
+      return [ nil ] if first.nil?
+      return [ first.join("|") ] if rest.empty?
 
-      # TMDB doesn't support using AND (,) and OR (|) in the same keyword query, which means we can't do something like
-      # "(123|456),789". So to avoid running and merging multiple queries in these scenarios (which could get messy and
-      # would likely require reworking pagination), we just grab the first ID from each array. Alternatively we could
-      # just restrict the user to filtering on only 1 tag at a time, but I consider this solution to be preferable.
-      tags.map { |tag| tag[:keyword_ids].first }.join(",")
+      # Returns every combination of one element per array and joins with ','
+      # So [1, 2].product([3, 4]) => ["1,3", "1,4", "2,3", "2,4"]
+      first.product(*rest).map { |ids| ids.join(",") }
     end
 
     def self.parse(slugs)
