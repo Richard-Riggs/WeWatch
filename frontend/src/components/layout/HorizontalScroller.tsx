@@ -3,15 +3,23 @@ import { ScrollArea } from '@base-ui/react/scroll-area'
 import { cn } from 'cn'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useSettleAfterSwipe } from '@/hooks/useSettleAfterSwipe'
 
 type Props = {
   children: React.ReactNode
   className?: string
   viewportClassName?: string
+  settleAfterSwipe?: boolean
 }
 
-export default function HorizontalScroller({ children, className, viewportClassName }: Props) {
+export default function HorizontalScroller({
+  children,
+  className,
+  viewportClassName,
+  settleAfterSwipe = false,
+}: Props) {
   const viewportRef = useRef<HTMLDivElement>(null)
+  useSettleAfterSwipe(viewportRef, settleAfterSwipe)
 
   const scroll = (direction: -1 | 1) => {
     const viewport = viewportRef.current
