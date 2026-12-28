@@ -19,7 +19,7 @@ import MovieFiltersSheet from '@/components/movies/MovieFiltersSheet'
 import SortMenu from '@/components/movies/SortMenu'
 
 const barButtonClassName =
-  'h-10 outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-10 max-md:px-0 md:pl-2'
+  'h-11 outline-1 -outline-offset-1 outline-muted-foreground/30 outline-solid max-md:w-11 max-md:px-0 md:h-10 md:pl-2'
 
 export default function MovieFiltersBar() {
   const { filters, setFilters } = useMovieFilters()
@@ -87,7 +87,10 @@ export default function MovieFiltersBar() {
   }
 
   return (
-    <div className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-background/80 p-2 px-4 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:-mx-3 xl:rounded-b-xl xl:border-t-0 xl:px-3">
+    <div
+      data-toolbar
+      className="sticky top-14 z-30 -mx-4 -mt-6 mb-2 bg-background/80 p-2 px-4 shadow-lg/40 backdrop-blur-lg md:top-16 md:-mx-6 md:-mt-8 md:px-6 xl:-mx-3 xl:rounded-b-xl xl:border-t-0 xl:px-3"
+    >
       <div className="flex items-center gap-2">
         <div
           className={cn(
@@ -102,7 +105,7 @@ export default function MovieFiltersBar() {
             )}
             inert={isSearch}
           >
-            <h1 className="min-w-0 flex-1 truncate text-xl font-bold max-[359px]:text-base">
+            <h1 className="min-w-0 flex-1 truncate text-xl font-bold max-[374px]:text-base max-[339px]:text-sm">
               {sortLabel} Movies
             </h1>
 
@@ -114,7 +117,7 @@ export default function MovieFiltersBar() {
                   className={barButtonClassName}
                   aria-label={`Sort: ${sortLabel}`}
                 >
-                  <ArrowUpDown className="size-5" />
+                  <ArrowUpDown className="size-5.5 md:size-5" />
                   <span className="max-md:hidden">Sort</span>
                 </Button>
               }
@@ -127,7 +130,7 @@ export default function MovieFiltersBar() {
                   size="lg"
                   className={cn(barButtonClassName, 'relative')}
                 >
-                  <SlidersHorizontal className="size-5" />
+                  <SlidersHorizontal className="size-5.5 md:size-5" />
                   <span className="sr-only md:not-sr-only">Filters</span>
                   <span
                     aria-hidden={filterCount === 0}
@@ -153,7 +156,7 @@ export default function MovieFiltersBar() {
             inert={!isSearch}
           >
             <Form onFormSubmit={handleSearchSubmit}>
-              <InputGroup className="h-10">
+              <InputGroup className="h-11 md:h-10">
                 <InputGroupInput
                   ref={searchInputCallbackRef}
                   value={searchVal}
@@ -188,7 +191,11 @@ export default function MovieFiltersBar() {
           pressed={isSearch}
           onPressedChange={toggleIsSearch}
         >
-          {isSearch ? <SearchX className="size-5" /> : <Search className="size-5" />}
+          {isSearch ? (
+            <SearchX className="size-5.5 md:size-5" />
+          ) : (
+            <Search className="size-5.5 md:size-5" />
+          )}
           <span className="max-md:sr-only">{isSearch ? 'Cancel' : 'Search'}</span>
         </Toggle>
       </div>
